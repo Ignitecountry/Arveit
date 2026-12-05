@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spring Gardens Draper · Staff Hub</title>
@@ -1096,6 +1097,7 @@
         }
 
         .shift-editor-popup.active,
+        
         .event-editor-popup.active,
         .timeoff-popup.active { display: block; }
 
@@ -1214,6 +1216,7 @@
 
         .employee-timeoff-bar .info { font-size: 0.8rem; color: #4b6b5e; }
         .employee-timeoff-bar .info strong { color: #1e4a3b; }
+        
 
         /* ============================================================ */
         /* TOAST                                                        */
@@ -1345,19 +1348,24 @@
 <div class="login-screen" id="loginScreen">
     <div class="login-box">
         <h2>🌿 Spring Gardens Draper</h2>
-        <p>Sign in to view your schedule and team calendar.</p>
-        <label for="loginEmail">Email</label>
-        <input type="email" id="loginEmail" placeholder="you@springgardens.com" value="sofia@springgardens.com">
-        <label for="loginPassword">Password</label>
-        <input type="password" id="loginPassword" placeholder="••••••••" value="password123">
-        <button class="login-btn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Sign in</button>
-        <div class="login-hint">
-            <strong>Demo accounts:</strong><br>
-            Manager: <strong>manager@springgardens.com</strong><br>
-            Assistant: <strong>assistant@springgardens.com</strong><br>
-            Employee: <strong>sofia@springgardens.com</strong><br>
-            (any password works)
+        <div id="loginForm">
+            <p>Sign in to view your schedule and team calendar.</p>
+            <label for="loginEmail">Email</label>
+            <input type="email" id="loginEmail" placeholder="you@springgardens.com" autocomplete="username">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+            <button class="login-btn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Sign in</button>
+            <div class="login-hint"><a href="#" id="forgotBtn" style="color:#1e4a3b;font-weight:600;">Forgot password?</a></div>
         </div>
+        <div id="resetForm" style="display:none;">
+            <p>Choose a new password (at least 8 characters).</p>
+            <label for="newPw">New password</label>
+            <input type="password" id="newPw" autocomplete="new-password">
+            <label for="newPw2">Confirm password</label>
+            <input type="password" id="newPw2" autocomplete="new-password">
+            <button class="login-btn" id="savePwBtn">Save password</button>
+        </div>
+        <div class="login-hint" id="loginMsg" style="color:#a1411c;"></div>
     </div>
 </div>
 
@@ -1370,7 +1378,7 @@
     <div class="top-bar">
         <div class="brand">
             <h1>Spring Gardens Draper Kitchen Schedule</h1>
-            <span>Staff scheduling & Calender</span>
+            <span>Staff scheduling & Calendar</span>
         </div>
         <div class="user-badge">
             <i class="fas fa-user-circle"></i>
@@ -1412,7 +1420,7 @@
             <h2><i class="fas fa-calendar-alt"></i> Team calendar</h2>
             <div class="calendar-controls">
                 <button class="cal-nav-btn" id="prevMonthBtn"><i class="fas fa-chevron-left"></i></button>
-                <span id="monthYearDisplay">April 2025</span>
+                <span id="monthYearDisplay">December 2026</span>
                 <button class="cal-nav-btn" id="nextMonthBtn"><i class="fas fa-chevron-right"></i></button>
             </div>
         </div>
@@ -1610,6 +1618,7 @@
             <option value="monthly">Every month</option>
         </select>
     </div>
+    <div id="existingEvents"></div>
     <div class="popup-actions">
         <button class="btn-small btn-outline" id="cancelEventBtn">Cancel</button>
         <button class="btn-small" id="saveEventBtn">Save event</button>
@@ -1637,1078 +1646,482 @@
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-    // ============================================================
-    // STATE & DATA
-    // ============================================================
-    let currentUser = null;
+   // ====== PASTE YOUR SUPABASE VALUES (Project Settings > API) ======
+   const SUPABASE_URL = 'https://tgkwfhlcaqymdryvhyhn.supabase.co';
+   const SUPABASE_KEY = 'sb_publishable_10p-M7cbSE1GFNg2-WziKg_6_Us-mtU';
+// =================================================================
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [a,b,c] = s.split('-').map(Number); return new Date(a,b-1,c); };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const mondayOf = d => addDays(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -((d.getDay()+6)%7));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    const employees = [
-        { id: 1, name: 'Marcus V.', email: 'marcus@springgardens.com', roles: ['chef'], type: 'boh', shifts: [] },
-        { id: 2, name: 'Elena R.', email: 'elena@springgardens.com', roles: ['line cook'], type: 'boh', shifts: [] },
-        { id: 3, name: 'Jamal K.', email: 'jamal@springgardens.com', roles: ['line cook'], type: 'boh', shifts: [] },
-        { id: 4, name: 'Sofia M.', email: 'sofia@springgardens.com', roles: ['server', 'chef'], type: 'foh', shifts: [] },
-        { id: 5, name: 'Liam T.', email: 'liam@springgardens.com', roles: ['server'], type: 'foh', shifts: [] },
-        { id: 6, name: 'Aisha B.', email: 'aisha@springgardens.com', roles: ['server'], type: 'foh', shifts: [] },
-    ];
+let currentUser = null, employees = [], calendarEvents = [], timeoffRequests = [], todayShift = null;
+let needPw = /type=(invite|recovery)/.test(location.hash);
+const now0 = new Date();
+const today = new Date(now0.getFullYear(), now0.getMonth(), now0.getDate());
+let currentYear = today.getFullYear(), currentMonth = today.getMonth();
+let weekStartDate = mondayOf(today);
+const pendingWeeks = new Map();
+let editingEmpId = null, editingDayIdx = null;
 
-    employees[0].shifts = [
-        { start: '08:00', end: '16:00', position: 'Chef', hours: 8 },
-        { start: '08:00', end: '16:00', position: 'Chef', hours: 8 },
-        { start: '08:00', end: '16:00', position: 'Chef', hours: 8 },
-        { start: '08:00', end: '16:00', position: 'Chef', hours: 8 },
-        { start: '08:00', end: '16:00', position: 'Chef', hours: 8 },
-        null, null
-    ];
-    employees[1].shifts = [
-        { start: '10:00', end: '16:00', position: 'Line Cook', hours: 6 },
-        { start: '10:00', end: '16:00', position: 'Line Cook', hours: 6 },
-        { start: '10:00', end: '16:00', position: 'Line Cook', hours: 6 },
-        { start: '10:00', end: '16:00', position: 'Line Cook', hours: 6 },
-        { start: '10:00', end: '16:00', position: 'Line Cook', hours: 6 },
-        { start: '10:00', end: '14:00', position: 'Line Cook', hours: 4 },
-        null
-    ];
-    employees[2].shifts = [
-        null,
-        { start: '12:00', end: '20:00', position: 'Line Cook', hours: 8 },
-        { start: '12:00', end: '20:00', position: 'Line Cook', hours: 8 },
-        { start: '12:00', end: '20:00', position: 'Line Cook', hours: 8 },
-        { start: '12:00', end: '20:00', position: 'Line Cook', hours: 8 },
-        { start: '12:00', end: '18:00', position: 'Line Cook', hours: 6 },
-        null
-    ];
-    employees[3].shifts = [
-        { start: '11:00', end: '16:00', position: 'Server', hours: 5 },
-        { start: '11:00', end: '16:00', position: 'Server', hours: 5 },
-        { start: '11:00', end: '16:00', position: 'Server', hours: 5 },
-        { start: '11:00', end: '16:00', position: 'Server', hours: 5 },
-        { start: '11:00', end: '16:00', position: 'Server', hours: 5 },
-        { start: '10:00', end: '17:00', position: 'Server', hours: 7 },
-        { start: '10:00', end: '14:00', position: 'Server', hours: 4 }
-    ];
-    employees[4].shifts = [
-        null,
-        { start: '16:00', end: '22:00', position: 'Server', hours: 6 },
-        { start: '16:00', end: '22:00', position: 'Server', hours: 6 },
-        { start: '16:00', end: '22:00', position: 'Server', hours: 6 },
-        { start: '16:00', end: '22:00', position: 'Server', hours: 6 },
-        { start: '14:00', end: '22:00', position: 'Server', hours: 8 },
-        { start: '14:00', end: '19:00', position: 'Server', hours: 5 }
-    ];
-    employees[5].shifts = [
-        { start: '08:00', end: '12:00', position: 'Server', hours: 4 },
-        { start: '08:00', end: '12:00', position: 'Server', hours: 4 },
-        { start: '08:00', end: '12:00', position: 'Server', hours: 4 },
-        { start: '08:00', end: '12:00', position: 'Server', hours: 4 },
-        { start: '08:00', end: '12:00', position: 'Server', hours: 4 },
-        { start: '08:00', end: '14:00', position: 'Server', hours: 6 },
-        { start: '08:00', end: '14:00', position: 'Server', hours: 6 }
-    ];
+// ---------- helpers ----------
+function weekKey(date) { return `${date.getFullYear()}-${date.getMonth()+1}-${date.getDate()}`; }
+function formatDateShort(d) {
+    const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return `${m[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+}
+function showToast(message, type = '') {
+    const t = document.createElement('div');
+    t.className = 'toast' + (type ? ' ' + type : '');
+    t.innerHTML = `<i class="fas fa-bell"></i> ${esc(message)}`;
+    $('toastContainer').appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 3500);
+}
+function formatTime(s) {
+    if (!s) return '';
+    const [h, m] = s.split(':').map(Number);
+    return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${h >= 12 ? 'PM' : 'AM'}`;
+}
+function getDayDateFromWeek(i) { return addDays(weekStartDate, i); }
+function isManagerOrAssistant() { return currentUser && (currentUser.role === 'manager' || currentUser.role === 'assistant'); }
+const loginMsg = t => { $('loginMsg').innerText = t || ''; };
 
-    let calendarEvents = [
-        { title: 'Staff meeting', date: new Date(2025, 3, 7), repeat: 'weekly', originDate: new Date(2025, 3, 7) },
-        { title: 'Inventory', date: new Date(2025, 3, 15), repeat: 'none', originDate: new Date(2025, 3, 15) },
-        { title: 'Wine tasting', date: new Date(2025, 3, 22), repeat: 'biweekly', originDate: new Date(2025, 3, 22) },
-        { title: 'Payday', date: new Date(2025, 3, 30), repeat: 'monthly', originDate: new Date(2025, 3, 30) },
-    ];
+// ---------- email / server actions ----------
+async function api(body) {
+    const { data, error } = await sb.functions.invoke('api', { body });
+    if (error || data?.error) { showToast('Email/server error: ' + (data?.error || error.message), 'denied'); return null; }
+    return data;
+}
+function notifyUpdate(msg, subject) {
+    $('notifText').innerText = msg;
+    showToast(msg);
+    if (isManagerOrAssistant()) api({ action: 'notify', subject: subject || 'Spring Gardens update', message: msg });
+}
 
-    let timeoffRequests = [
-        { id: 1, empId: 2, empName: 'Elena R.', start: new Date(2025, 4, 2), end: new Date(2025, 4, 5), reason: 'Family trip', status: 'pending', requestedAt: new Date(2025, 3, 20) },
-        { id: 2, empId: 5, empName: 'Liam T.', start: new Date(2025, 3, 18), end: new Date(2025, 3, 19), reason: 'Doctor appointment', status: 'pending', requestedAt: new Date(2025, 3, 6) },
-    ];
-    let nextTimeoffId = 3;
-
-    let currentYear = 2026;
-    let currentMonth = 12;
-
-    let weekStartDate = new Date(2026, 12, 4);
-
-    const pendingWeeks = new Map();
-
-    const today = new Date(2026, 12, 4);
-
-    // ============================================================
-    // DOM REFS
-    // ============================================================
-    const loginScreen = document.getElementById('loginScreen');
-    const appContainer = document.getElementById('appContainer');
-    const loginEmail = document.getElementById('loginEmail');
-    const loginPassword = document.getElementById('loginPassword');
-    const loginBtn = document.getElementById('loginBtn');
-    const logoutBtn = document.getElementById('logoutBtn');
-    const userNameDisplay = document.getElementById('userNameDisplay');
-    const userRoleDisplay = document.getElementById('userRoleDisplay');
-
-    const notifText = document.getElementById('notifText');
-    const manualNotifyBtn = document.getElementById('manualNotifyBtn');
-
-    const monthYearDisplay = document.getElementById('monthYearDisplay');
-    const calendarGrid = document.getElementById('calendarGrid');
-    const prevMonthBtn = document.getElementById('prevMonthBtn');
-    const nextMonthBtn = document.getElementById('nextMonthBtn');
-    const calendarHintText = document.getElementById('calendarHintText');
-
-    const fohShiftsTableBody = document.getElementById('fohShiftsTableBody');
-    const bohShiftsTableBody = document.getElementById('bohShiftsTableBody');
-    const copyNextWeekBtn = document.getElementById('copyNextWeekBtn');
-    const employeeLockNote = document.getElementById('employeeLockNote');
-    const weekLabel = document.getElementById('weekLabel');
-    const prevWeekBtn = document.getElementById('prevWeekBtn');
-    const nextWeekBtn = document.getElementById('nextWeekBtn');
-    const dailyTotalsRow = document.getElementById('dailyTotalsRow');
-    const draftBanner = document.getElementById('draftBanner');
-    const approveDraftBtn = document.getElementById('approveDraftBtn');
-    const discardDraftBtn = document.getElementById('discardDraftBtn');
-    const managerTools = document.getElementById('managerTools');
-
-    const todayCard = document.getElementById('todayCard');
-    const todayEmployeeName = document.getElementById('todayEmployeeName');
-    const todayDateStr = document.getElementById('todayDateStr');
-    const todayShiftInfo = document.getElementById('todayShiftInfo');
-
-    const employeeTimeoffBar = document.getElementById('employeeTimeoffBar');
-    const requestTimeOffBtn = document.getElementById('requestTimeOffBtn');
-
-    const managerPanelGrid = document.getElementById('managerPanelGrid');
-    const timeoffCountBadge = document.getElementById('timeoffCountBadge');
-    const timeoffRequestsList = document.getElementById('timeoffRequestsList');
-    const inviteEmailInput = document.getElementById('inviteEmailInput');
-    const inviteRoleSelect = document.getElementById('inviteRoleSelect');
-    const sendInviteBtn = document.getElementById('sendInviteBtn');
-    const inviteLinkBox = document.getElementById('inviteLinkBox');
-    const inviteLinkText = document.getElementById('inviteLinkText');
-    const copyInviteLinkBtn = document.getElementById('copyInviteLinkBtn');
-    const copyGeneralLinkBtn = document.getElementById('copyGeneralLinkBtn');
-
-    const popupOverlay = document.getElementById('popupOverlay');
-    const shiftEditorPopup = document.getElementById('shiftEditorPopup');
-    const shiftStart = document.getElementById('shiftStart');
-    const shiftEnd = document.getElementById('shiftEnd');
-    const shiftPosition = document.getElementById('shiftPosition');
-    const cancelShiftBtn = document.getElementById('cancelShiftBtn');
-    const saveShiftBtn = document.getElementById('saveShiftBtn');
-    const deleteShiftBtn = document.getElementById('deleteShiftBtn');
-
-    const eventEditorPopup = document.getElementById('eventEditorPopup');
-    const eventTitleInput = document.getElementById('eventTitleInput');
-    const eventDateInput = document.getElementById('eventDateInput');
-    const repeatSelect = document.getElementById('repeatSelect');
-    const cancelEventBtn = document.getElementById('cancelEventBtn');
-    const saveEventBtn = document.getElementById('saveEventBtn');
-
-    const timeoffPopup = document.getElementById('timeoffPopup');
-    const timeoffStartInput = document.getElementById('timeoffStartInput');
-    const timeoffEndInput = document.getElementById('timeoffEndInput');
-    const timeoffReasonInput = document.getElementById('timeoffReasonInput');
-    const timeoffWarning = document.getElementById('timeoffWarning');
-    const cancelTimeoffBtn = document.getElementById('cancelTimeoffBtn');
-    const submitTimeoffBtn = document.getElementById('submitTimeoffBtn');
-
-    const toastContainer = document.getElementById('toastContainer');
-
-    let editingEmpId = null;
-    let editingDayIdx = null;
-
-    // ============================================================
-    // HELPERS
-    // ============================================================
-    function weekKey(date) {
-        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-        return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
-    }
-
-    function formatDateShort(d) {
-        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
-    }
-
-    function showToast(message, type = '') {
-        const toast = document.createElement('div');
-        toast.className = 'toast' + (type ? ' ' + type : '');
-        toast.innerHTML = `<i class="fas fa-bell"></i> ${message}`;
-        toastContainer.appendChild(toast);
-        setTimeout(() => {
-            toast.style.opacity = '0';
-            toast.style.transition = 'opacity 0.3s';
-            setTimeout(() => toast.remove(), 300);
-        }, 3500);
-    }
-
-    function notifyUpdate(msg) {
-        notifText.innerText = msg;
-        showToast(msg);
-        sendNotificationToAll(msg);
-    }
-
-    function sendNotificationToAll(message) {
-        console.log('📧 Email notification sent to all staff:', message);
-        console.log('🔔 Web notification sent to all staff:', message);
-    }
-
-    function formatTime(timeStr) {
-        if (!timeStr) return '';
-        const [h, m] = timeStr.split(':').map(Number);
-        const ampm = h >= 12 ? 'PM' : 'AM';
-        const hour12 = h % 12 || 12;
-        return `${hour12}:${String(m).padStart(2,'0')} ${ampm}`;
-    }
-
-    function getDayDateFromWeek(dayIdx) {
-        const d = new Date(weekStartDate);
-        d.setDate(d.getDate() + dayIdx);
-        return d;
-    }
-
-    function eventOccursOn(event, date) {
-        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-        const origin = new Date(event.originDate.getFullYear(), event.originDate.getMonth(), event.originDate.getDate());
-        if (d < origin) return false;
-
-        if (event.repeat === 'none') return d.getTime() === origin.getTime();
-        if (event.repeat === 'weekly') {
-            const diffDays = Math.round((d - origin) / 86400000);
-            return diffDays % 7 === 0;
-        }
-        if (event.repeat === 'biweekly') {
-            const diffDays = Math.round((d - origin) / 86400000);
-            return diffDays % 14 === 0;
-        }
-        if (event.repeat === 'monthly') {
-            if (d.getDate() !== origin.getDate()) return false;
-            const monthsDiff = (d.getFullYear() - origin.getFullYear()) * 12 + (d.getMonth() - origin.getMonth());
-            return monthsDiff >= 0;
-        }
-        return false;
-    }
-
-    function getEventsForDate(date) {
-        return calendarEvents.filter(ev => eventOccursOn(ev, date));
-    }
-
-    function isManagerOrAssistant() {
-        return currentUser && (currentUser.role === 'manager' || currentUser.role === 'assistant');
-    }
-
-    // ============================================================
-    // LOGIN / LOGOUT
-    // ============================================================
-    function login() {
-        const email = loginEmail.value.trim().toLowerCase();
-        const password = loginPassword.value;
-
-        if (!email || !password) {
-            alert('Please enter email and password');
-            return;
-        }
-
-        if (email === 'manager@springgardens.com') {
-            currentUser = { id: 0, name: 'Manager', email, role: 'manager' };
-            loginScreen.classList.add('hidden');
-            appContainer.style.display = 'block';
-            userNameDisplay.innerText = currentUser.name;
-            userRoleDisplay.innerText = 'Manager';
-            initApp();
-            return;
-        }
-
-        if (email === 'assistant@springgardens.com') {
-            currentUser = { id: -1, name: 'Assistant Manager', email, role: 'assistant' };
-            loginScreen.classList.add('hidden');
-            appContainer.style.display = 'block';
-            userNameDisplay.innerText = currentUser.name;
-            userRoleDisplay.innerText = 'Assistant Manager';
-            initApp();
-            return;
-        }
-
-        const emp = employees.find(e => e.email === email);
-        if (emp) {
-            currentUser = { id: emp.id, name: emp.name, email, role: 'employee' };
-            loginScreen.classList.add('hidden');
-            appContainer.style.display = 'block';
-            userNameDisplay.innerText = currentUser.name;
-            userRoleDisplay.innerText = 'Employee';
-            initApp();
-            return;
-        }
-
-        alert('Invalid credentials. Try manager@springgardens.com, assistant@springgardens.com, or sofia@springgardens.com');
-    }
-
-    function logout() {
+// ---------- auth ----------
+sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'PASSWORD_RECOVERY') needPw = true;
+    setTimeout(() => route(session), 0);
+});
+async function route(session) {
+    if (!session) {
         currentUser = null;
-        loginScreen.classList.remove('hidden');
-        appContainer.style.display = 'none';
-        loginPassword.value = '';
+        $('appContainer').style.display = 'none';
+        $('loginScreen').classList.remove('hidden');
+        $('loginForm').style.display = 'block';
+        $('resetForm').style.display = 'none';
+        return;
     }
-
-    // ============================================================
-    // ROLE-BASED UI
-    // ============================================================
-    function applyRoleUI() {
-        const isMgrOrAsst = isManagerOrAssistant();
-
-        if (isMgrOrAsst) {
-            managerTools.style.display = 'flex';
-            dailyTotalsRow.style.display = 'flex';
-            employeeLockNote.style.display = 'none';
-            todayCard.classList.add('hidden');
-            employeeTimeoffBar.classList.add('hidden');
-            managerPanelGrid.classList.remove('hidden');
-            calendarHintText.innerText = 'Tap any date to add an event';
-        } else {
-            managerTools.style.display = 'none';
-            dailyTotalsRow.style.display = 'none';
-            employeeLockNote.style.display = 'inline';
-            todayCard.classList.remove('hidden');
-            employeeTimeoffBar.classList.remove('hidden');
-            managerPanelGrid.classList.add('hidden');
-            calendarHintText.innerText = 'Tap a date with an event to see details';
-        }
-
-        renderTimeoffRequestsPanel();
+    if (needPw) {
+        $('loginScreen').classList.remove('hidden');
+        $('loginForm').style.display = 'none';
+        $('resetForm').style.display = 'block';
+        return;
     }
+    if (currentUser && currentUser.id === session.user.id) return;
+    const { data: p } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+    if (!p) { loginMsg('No staff profile found for this account. Ask your manager.'); await sb.auth.signOut(); return; }
+    currentUser = { id: p.id, name: p.name, email: p.email, role: p.role };
+    loginMsg('');
+    $('loginScreen').classList.add('hidden');
+    $('appContainer').style.display = 'block';
+    $('userNameDisplay').innerText = p.name;
+    $('userRoleDisplay').innerText = p.role === 'manager' ? 'Manager' : p.role === 'assistant' ? 'Assistant Manager' : 'Employee';
+    initApp();
+}
+$('loginBtn').addEventListener('click', async () => {
+    loginMsg('');
+    const { error } = await sb.auth.signInWithPassword({ email: $('loginEmail').value.trim(), password: $('loginPassword').value });
+    if (error) loginMsg('Incorrect email or password.');
+});
+$('loginPassword').addEventListener('keypress', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+$('forgotBtn').addEventListener('click', async e => {
+    e.preventDefault();
+    const email = $('loginEmail').value.trim();
+    if (!email) return loginMsg('Type your email above first.');
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    loginMsg(error ? error.message : 'If that email has an account, a reset link is on its way.');
+});
+$('savePwBtn').addEventListener('click', async () => {
+    const a = $('newPw').value, b = $('newPw2').value;
+    if (a.length < 8) return loginMsg('Password must be at least 8 characters.');
+    if (a !== b) return loginMsg('Passwords do not match.');
+    const { error } = await sb.auth.updateUser({ password: a });
+    if (error) return loginMsg(error.message);
+    needPw = false; history.replaceState(null, '', location.pathname); loginMsg('');
+    const { data } = await sb.auth.getSession(); route(data.session);
+});
+$('logoutBtn').addEventListener('click', () => sb.auth.signOut());
 
-    // ============================================================
-    // CALENDAR RENDERING (auto-sizing font, same cell size)
-    // ============================================================
-    function renderCalendar() {
-        const year = currentYear;
-        const month = currentMonth;
-        const firstDay = new Date(year, month, 1);
-        const startDayOfWeek = firstDay.getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        monthYearDisplay.innerText = `${monthNames[month]} ${year}`;
-
-        let html = '';
-        const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        dayNames.forEach(d => html += `<div class="cal-day-name">${d}</div>`);
-
-        for (let i = 0; i < startDayOfWeek; i++) {
-            html += `<div class="cal-day empty-cell"></div>`;
-        }
-
-        for (let d = 1; d <= daysInMonth; d++) {
-            const dateObj = new Date(year, month, d);
-            const evs = getEventsForDate(dateObj);
-            const hasEvent = evs.length > 0;
-            const isToday = (year === today.getFullYear() && month === today.getMonth() && d === today.getDate());
-            const classes = `cal-day ${hasEvent ? 'has-event' : ''} ${isToday ? 'today' : ''}`;
-
-            let eventTitle = '';
-            if (hasEvent) {
-                const title = evs[0].title;
-                const extra = evs.length > 1 ? ` +${evs.length-1}` : '';
-                eventTitle = `<div class="event-title">${title}${extra}</div>`;
-            }
-
-            html += `<div class="${classes}" data-date="${year}-${month+1}-${d}">
-                        <span class="day-number">${d}</span>
-                        ${eventTitle}
-                     </div>`;
-        }
-
-        calendarGrid.innerHTML = html;
-
-        // ---- Auto-fit font size per cell (cell size stays the same) ----
-        adjustCalendarFontSizes();
-
-        // Click handlers
-        document.querySelectorAll('.cal-day:not(.empty-cell)').forEach(day => {
-            day.addEventListener('click', (e) => {
-                const dateKeyStr = day.dataset.date;
-                if (!dateKeyStr) return;
-                const [y, m, d] = dateKeyStr.split('-').map(Number);
-                const dateObj = new Date(y, m-1, d);
-                const evs = getEventsForDate(dateObj);
-
-                if (isManagerOrAssistant()) {
-                    openEventEditor(dateObj);
-                } else {
-                    if (evs.length) {
-                        const msg = evs.map(ev => `${ev.title}${ev.repeat !== 'none' ? ' (repeats)' : ''}`).join(', ');
-                        showToast(`📅 ${msg}`);
-                    }
-                }
-            });
-        });
-    }
-
-    // Auto-fit text inside each calendar cell.
-    // The cell size stays fixed (aspect-ratio: 1/1), only the text scales.
-    function adjustCalendarFontSizes() {
-        requestAnimationFrame(() => {
-            const cells = document.querySelectorAll('.cal-day:not(.empty-cell)');
-            if (!cells.length) return;
-
-            const sample = cells[0].getBoundingClientRect();
-            const baseSize = Math.min(sample.width, sample.height);
-
-            cells.forEach(cell => {
-                const numEl = cell.querySelector('.day-number');
-                const titleEl = cell.querySelector('.event-title');
-
-                // Day number: fill the box nicely
-                const numSize = Math.max(10, Math.round(baseSize * 0.34));
-                if (numEl) numEl.style.fontSize = numSize + 'px';
-
-                if (titleEl) {
-                    const text = titleEl.textContent || '';
-                    const len = text.length;
-
-                    // Start at a portion of the cell, then shrink for long text
-                    let titleSize = Math.max(8, Math.round(baseSize * 0.20));
-
-                    // Approx characters per line at this size
-                    const approxCharsPerLine = Math.max(4, Math.floor(sample.width / (titleSize * 0.55)));
-                    const totalCapacity = approxCharsPerLine * 2; // 2 lines
-                    if (len > totalCapacity) {
-                        titleSize = Math.max(6, Math.round(titleSize * (totalCapacity / len)));
-                    }
-
-                    titleEl.style.fontSize = titleSize + 'px';
-                    titleEl.style.lineHeight = '1.05';
-                }
-            });
-        });
-    }
-
-    let calendarResizeTimer = null;
-    window.addEventListener('resize', () => {
-        clearTimeout(calendarResizeTimer);
-        calendarResizeTimer = setTimeout(adjustCalendarFontSizes, 120);
+// ---------- load data ----------
+async function loadEmployees() {
+    const { data } = await sb.from('profiles').select('*').eq('active', true).order('name');
+    employees = (data || []).map(p => ({ id: p.id, name: p.name, email: p.email, roles: [String(p.job).toLowerCase()], job: p.job, type: p.type, shifts: Array(7).fill(null) }));
+}
+async function loadWeekShifts() {
+    const { data, error } = await sb.from('shifts').select('*').gte('shift_date', ymd(weekStartDate)).lte('shift_date', ymd(addDays(weekStartDate, 6)));
+    if (error) return showToast(error.message, 'denied');
+    employees.forEach(e => e.shifts = Array(7).fill(null));
+    (data || []).forEach(r => {
+        const e = employees.find(x => x.id === r.user_id); if (!e) return;
+        const i = Math.round((parseYmd(r.shift_date) - weekStartDate) / 864e5);
+        if (i >= 0 && i < 7) e.shifts[i] = { start: r.start_time, end: r.end_time, position: r.position, hours: +r.hours };
     });
+}
+async function loadTodayShift() {
+    const { data } = await sb.from('shifts').select('*').eq('user_id', currentUser.id).eq('shift_date', ymd(today)).maybeSingle();
+    todayShift = data ? { start: data.start_time, end: data.end_time, position: data.position, hours: +data.hours } : null;
+}
+async function loadEvents() {
+    const { data } = await sb.from('events').select('*');
+    calendarEvents = (data || []).map(r => ({ id: r.id, title: r.title, repeat: r.repeat, date: parseYmd(r.event_date), originDate: parseYmd(r.event_date) }));
+}
+async function loadTimeoff() {
+    if (!isManagerOrAssistant()) return;
+    const { data } = await sb.from('timeoff').select('*, profiles(name)').eq('status', 'pending');
+    timeoffRequests = (data || []).map(r => ({ id: r.id, empId: r.user_id, empName: r.profiles?.name || '', start: parseYmd(r.start_date), end: parseYmd(r.end_date), reason: r.reason || '(no reason given)', status: r.status, requestedAt: new Date(r.created_at) }));
+}
 
-    // ============================================================
-    // EVENT EDITOR
-    // ============================================================
-    function openEventEditor(dateObj) {
-        if (!isManagerOrAssistant()) {
-            showToast('Only managers can add calendar events');
-            return;
-        }
-        const d = dateObj || new Date(currentYear, currentMonth, 15);
-        eventDateInput.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-        eventTitleInput.value = '';
-        eventTitleInput.placeholder = 'e.g. Staff meeting';
-        repeatSelect.value = 'none';
-        popupOverlay.classList.add('active');
-        eventEditorPopup.classList.add('active');
-        setTimeout(() => eventTitleInput.focus(), 50);
+// ---------- role UI ----------
+function applyRoleUI() {
+    const m = isManagerOrAssistant();
+    $('managerTools').style.display = m ? 'flex' : 'none';
+    $('dailyTotalsRow').style.display = m ? 'flex' : 'none';
+    $('employeeLockNote').style.display = m ? 'none' : 'inline';
+    $('todayCard').classList.toggle('hidden', m);
+    $('employeeTimeoffBar').classList.toggle('hidden', m);
+    $('managerPanelGrid').classList.toggle('hidden', !m);
+    $('calendarHintText').innerText = m ? 'Tap any date to add or delete an event' : 'Tap a date with an event to see details';
+    renderTimeoffRequestsPanel();
+}
+
+// ---------- calendar ----------
+function eventOccursOn(event, date) {
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const o = new Date(event.originDate.getFullYear(), event.originDate.getMonth(), event.originDate.getDate());
+    if (d < o) return false;
+    const diff = Math.round((d - o) / 86400000);
+    if (event.repeat === 'none') return diff === 0;
+    if (event.repeat === 'weekly') return diff % 7 === 0;
+    if (event.repeat === 'biweekly') return diff % 14 === 0;
+    if (event.repeat === 'monthly') return d.getDate() === o.getDate();
+    return false;
+}
+function getEventsForDate(date) { return calendarEvents.filter(ev => eventOccursOn(ev, date)); }
+
+function renderCalendar() {
+    const year = currentYear, month = currentMonth;
+    const startDow = new Date(year, month, 1).getDay();
+    const dim = new Date(year, month + 1, 0).getDate();
+    const names = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    $('monthYearDisplay').innerText = `${names[month]} ${year}`;
+    let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-day-name">${d}</div>`).join('');
+    for (let i = 0; i < startDow; i++) html += `<div class="cal-day empty-cell"></div>`;
+    for (let d = 1; d <= dim; d++) {
+        const evs = getEventsForDate(new Date(year, month, d));
+        const isToday = year === today.getFullYear() && month === today.getMonth() && d === today.getDate();
+        const title = evs.length ? `<div class="event-title">${esc(evs[0].title)}${evs.length > 1 ? ` +${evs.length-1}` : ''}</div>` : '';
+        html += `<div class="cal-day ${evs.length ? 'has-event' : ''} ${isToday ? 'today' : ''}" data-date="${year}-${month+1}-${d}"><span class="day-number">${d}</span>${title}</div>`;
     }
-
-    function closeEventEditor() {
-        popupOverlay.classList.remove('active');
-        eventEditorPopup.classList.remove('active');
-    }
-
-    function saveEvent() {
-        const title = eventTitleInput.value.trim();
-        if (!title) {
-            showToast('Please enter an event title');
-            return;
-        }
-        const dateVal = eventDateInput.value;
-        if (!dateVal) {
-            showToast('Please select a date');
-            return;
-        }
-        const parts = dateVal.split('-').map(Number);
-        const dateObj = new Date(parts[0], parts[1]-1, parts[2]);
-        const repeat = repeatSelect.value;
-
-        calendarEvents.push({
-            title,
-            date: new Date(dateObj),
-            originDate: new Date(dateObj),
-            repeat
+    $('calendarGrid').innerHTML = html;
+    adjustCalendarFontSizes();
+    document.querySelectorAll('.cal-day:not(.empty-cell)').forEach(day => {
+        day.addEventListener('click', () => {
+            const [y, m, d] = day.dataset.date.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d), evs = getEventsForDate(dateObj);
+            if (isManagerOrAssistant()) openEventEditor(dateObj);
+            else if (evs.length) showToast('📅 ' + evs.map(ev => `${ev.title}${ev.repeat !== 'none' ? ' (repeats)' : ''}`).join(', '));
         });
-
-        closeEventEditor();
-        renderCalendar();
-        const repeatMsg = repeat !== 'none' ? ` (repeats ${repeat})` : '';
-        notifyUpdate(`📅 Calendar event "${title}" added${repeatMsg}`);
-    }
-
-    // ============================================================
-    // SCHEDULE RENDERING
-    // ============================================================
-    function renderSchedule() {
-        const start = new Date(weekStartDate);
-        const end = new Date(weekStartDate);
-        end.setDate(end.getDate() + 6);
-        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        weekLabel.innerText = `${monthNames[start.getMonth()]} ${start.getDate()} – ${monthNames[end.getMonth()]} ${end.getDate()}, ${start.getFullYear()}`;
-
-        const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-        const fohThs = document.querySelectorAll('#fohShiftsTable thead th');
-        const bohThs = document.querySelectorAll('#bohShiftsTable thead th');
-        for (let i = 0; i < 7; i++) {
-            const d = getDayDateFromWeek(i);
-            const label = `${dayNames[i]} ${d.getMonth()+1}/${d.getDate()}`;
-            fohThs[i+1].innerText = label;
-            bohThs[i+1].innerText = label;
-        }
-
-        const fohEmployees = employees.filter(e => e.roles.includes('server') || e.type === 'foh');
-        const bohEmployees = employees.filter(e => e.roles.includes('chef') || e.roles.includes('line cook') || e.type === 'boh');
-
-        renderGroupTable(fohShiftsTableBody, fohEmployees);
-        renderGroupTable(bohShiftsTableBody, bohEmployees);
-
-        renderDailyTotalsRow();
-        updateDraftBanner();
-        updateTodayCard();
-    }
-
-    function getEffectiveShift(emp, dayIdx) {
-        const key = weekKey(weekStartDate);
-        if (pendingWeeks.has(key)) {
-            const pending = pendingWeeks.get(key);
-            if (pending.shifts[emp.id]) {
-                return pending.shifts[emp.id][dayIdx];
-            }
-        }
-        return emp.shifts[dayIdx];
-    }
-
-    function renderGroupTable(tbody, groupEmployees) {
-        tbody.innerHTML = '';
-        const isMgr = isManagerOrAssistant();
-        const key = weekKey(weekStartDate);
-        const hasPending = pendingWeeks.has(key);
-
-        groupEmployees.forEach(emp => {
-            const tr = document.createElement('tr');
-            let total = 0;
-            for (let d = 0; d < 7; d++) {
-                const shift = getEffectiveShift(emp, d);
-                if (shift) total += shift.hours;
-            }
-            const isOvertime = total > 40;
-
-            const employeeTd = document.createElement('td');
-            let overtimeHtml = '';
-            if (isOvertime && isMgr) {
-                overtimeHtml = ' <span class="overtime-badge">OT</span>';
-            }
-            const roleLabel = emp.roles.join(' · ');
-            employeeTd.innerHTML = `
-                <div class="employee-cell">
-                    <span class="name">${emp.name}${overtimeHtml}</span>
-                    <span class="role-tag">${roleLabel}</span>
-                    <span class="week-total ${isOvertime ? 'ot' : ''}">${total}h / wk</span>
-                </div>
-            `;
-            tr.appendChild(employeeTd);
-
-            for (let d = 0; d < 7; d++) {
-                const td = document.createElement('td');
-                const shift = getEffectiveShift(emp, d);
-                const isPending = hasPending && pendingWeeks.get(key).shifts[emp.id] &&
-                                  JSON.stringify(pendingWeeks.get(key).shifts[emp.id][d]) !== JSON.stringify(emp.shifts[d]);
-
-                if (shift) {
-                    const block = document.createElement('div');
-                    block.className = 'shift-block' + (isPending ? ' pending' : '');
-                    block.dataset.empid = emp.id;
-                    block.dataset.dayidx = d;
-                    block.innerHTML = `
-                        <span class="time">${formatTime(shift.start)} – ${formatTime(shift.end)}</span>
-                        <span class="position">${shift.position}</span>
-                        <span class="hours">${shift.hours} hrs</span>
-                    `;
-                    block.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        if (!isMgr) {
-                            showToast('Only managers can edit shifts');
-                            return;
-                        }
-                        openShiftEditor(emp.id, d);
-                    });
-                    td.appendChild(block);
-                } else {
-                    const emptyBlock = document.createElement('div');
-                    emptyBlock.className = 'shift-block empty';
-                    emptyBlock.innerText = '—';
-                    emptyBlock.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        if (!isMgr) {
-                            showToast('Only managers can add shifts');
-                            return;
-                        }
-                        openShiftEditor(emp.id, d, true);
-                    });
-                    td.appendChild(emptyBlock);
-                }
-                tr.appendChild(td);
-            }
-            tbody.appendChild(tr);
-        });
-    }
-
-        function renderSchedule() {
-        const fohEmployees = employees.filter(e => e.roles.includes('server') || e.type === 'foh');
-        const bohEmployees = employees.filter(e => e.roles.includes('chef') || e.roles.includes('line cook') || e.type === 'boh');
-    
-        renderGroupTable(fohShiftsTableBody, fohEmployees);
-        renderGroupTable(bohShiftsTableBody, bohEmployees);
-    
-        renderTotalsRow(fohEmployees, 'fohTotalsRow');
-        renderTotalsRow(bohEmployees, 'bohTotalsRow');
-        updateDraftBanner();
-        updateTodayCard();
-    }
-        function renderTotalsRow(groupEmployees, totalsRowId) {
-        const totalsRow = document.getElementById(totalsRowId);
-        if (!totalsRow) return;
-    
-        const dayTotals = Array(7).fill(0); // Initialize totals for 7 days
-        groupEmployees.forEach(emp => {
-            for (let d = 0; d < 7; d++) {
-                const shift = getEffectiveShift(emp, d);
-                if (shift) dayTotals[d] += shift.hours;
+    });
+}
+function adjustCalendarFontSizes() {
+    requestAnimationFrame(() => {
+        const cells = document.querySelectorAll('.cal-day:not(.empty-cell)');
+        if (!cells.length) return;
+        const r = cells[0].getBoundingClientRect(), base = Math.min(r.width, r.height);
+        cells.forEach(cell => {
+            const n = cell.querySelector('.day-number'), t = cell.querySelector('.event-title');
+            if (n) n.style.fontSize = Math.max(10, Math.round(base * 0.34)) + 'px';
+            if (t) {
+                let size = Math.max(8, Math.round(base * 0.20));
+                const cap = Math.max(4, Math.floor(r.width / (size * 0.55))) * 2, len = (t.textContent || '').length;
+                if (len > cap) size = Math.max(6, Math.round(size * (cap / len)));
+                t.style.fontSize = size + 'px'; t.style.lineHeight = '1.05';
             }
         });
-    
-        // Update totals row
-        const cells = totalsRow.querySelectorAll('td');
+    });
+}
+let calResizeTimer = null;
+window.addEventListener('resize', () => { clearTimeout(calResizeTimer); calResizeTimer = setTimeout(adjustCalendarFontSizes, 120); });
+
+// ---------- event editor (add + delete) ----------
+function openEventEditor(dateObj) {
+    if (!isManagerOrAssistant()) return showToast('Only managers can add calendar events');
+    const d = dateObj || new Date(currentYear, currentMonth, 15);
+    $('eventDateInput').value = ymd(d);
+    $('eventTitleInput').value = '';
+    $('repeatSelect').value = 'none';
+    const evs = getEventsForDate(d);
+    $('existingEvents').innerHTML = evs.length
+        ? `<label>Events on this day</label>` + evs.map(ev => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f4f9f6;border:1px solid #d0e2d9;border-radius:10px;padding:6px 10px;margin-bottom:8px;font-size:0.8rem;"><span>${esc(ev.title)}${ev.repeat !== 'none' ? ' (repeats ' + ev.repeat + ')' : ''}</span><button class="btn-small btn-danger" data-delev="${ev.id}"><i class="fas fa-trash"></i> Delete</button></div>`).join('')
+        : '';
+    $('popupOverlay').classList.add('active');
+    $('eventEditorPopup').classList.add('active');
+    setTimeout(() => $('eventTitleInput').focus(), 50);
+}
+function closeEventEditor() { $('popupOverlay').classList.remove('active'); $('eventEditorPopup').classList.remove('active'); }
+$('existingEvents').addEventListener('click', async e => {
+    const b = e.target.closest('[data-delev]'); if (!b) return;
+    const ev = calendarEvents.find(x => String(x.id) === b.dataset.delev); if (!ev) return;
+    if (!confirm(ev.repeat !== 'none' ? `Delete "${ev.title}" and ALL its repeats?` : `Delete "${ev.title}"?`)) return;
+    const { error } = await sb.from('events').delete().eq('id', ev.id);
+    if (error) return showToast('Could not delete: ' + error.message, 'denied');
+    await loadEvents(); closeEventEditor(); renderCalendar();
+    notifyUpdate(`🗑️ Calendar event "${ev.title}" was removed`, 'Calendar event removed');
+});
+async function saveEvent() {
+    const title = $('eventTitleInput').value.trim();
+    if (!title) return showToast('Please enter an event title');
+    const dateVal = $('eventDateInput').value;
+    if (!dateVal) return showToast('Please select a date');
+    const repeat = $('repeatSelect').value;
+    const { error } = await sb.from('events').insert({ title, event_date: dateVal, repeat });
+    if (error) return showToast('Could not save: ' + error.message, 'denied');
+    closeEventEditor(); await loadEvents(); renderCalendar();
+    notifyUpdate(`📅 Calendar event "${title}" added${repeat !== 'none' ? ` (repeats ${repeat})` : ''} on ${formatDateShort(parseYmd(dateVal))}`, 'New calendar event');
+}
+
+// ---------- schedule ----------
+function getEffectiveShift(emp, dayIdx) {
+    const key = weekKey(weekStartDate);
+    if (pendingWeeks.has(key)) {
+        const p = pendingWeeks.get(key);
+        if (p.shifts[emp.id]) return p.shifts[emp.id][dayIdx];
+    }
+    return emp.shifts[dayIdx];
+}
+function renderGroupTable(tbody, group) {
+    tbody.innerHTML = '';
+    const isMgr = isManagerOrAssistant(), key = weekKey(weekStartDate), hasPending = pendingWeeks.has(key);
+    group.forEach(emp => {
+        const tr = document.createElement('tr');
+        let total = 0;
+        for (let d = 0; d < 7; d++) { const s = getEffectiveShift(emp, d); if (s) total += s.hours; }
+        const ot = total > 40;
+        const td0 = document.createElement('td');
+        td0.innerHTML = `<div class="employee-cell"><span class="name">${esc(emp.name)}${ot && isMgr ? ' <span class="overtime-badge">OT</span>' : ''}</span><span class="role-tag">${esc(emp.job)}</span><span class="week-total ${ot ? 'ot' : ''}">${total}h / wk</span></div>`;
+        tr.appendChild(td0);
         for (let d = 0; d < 7; d++) {
-            cells[d + 1].innerText = `${dayTotals[d]}h`; // Skip the first cell (label)
-        }
-    }
-
-    function updateTodayCard() {
-        if (!currentUser || currentUser.role !== 'employee') {
-            todayCard.classList.add('hidden');
-            return;
-        }
-        todayCard.classList.remove('hidden');
-
-        const emp = employees.find(e => e.id === currentUser.id);
-        if (!emp) {
-            todayEmployeeName.innerText = '—';
-            todayDateStr.innerText = '—';
-            todayShiftInfo.innerHTML = '<div class="no-shift">No shift today</div>';
-            return;
-        }
-
-        todayEmployeeName.innerText = `Hi, ${emp.name.split(' ')[0]}!`;
-        const dateOpts = { weekday: 'long', month: 'long', day: 'numeric' };
-        todayDateStr.innerText = today.toLocaleDateString('en-US', dateOpts);
-
-        const weekStart = new Date(weekStartDate);
-        const weekEnd = new Date(weekStartDate);
-        weekEnd.setDate(weekEnd.getDate() + 6);
-        const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const inWeek = todayDate >= new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate()) &&
-                       todayDate <= new Date(weekEnd.getFullYear(), weekEnd.getMonth(), weekEnd.getDate());
-
-        let shift = null;
-        if (inWeek) {
-            const diffDays = Math.round((todayDate - new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate())) / 86400000);
-            if (diffDays >= 0 && diffDays < 7) {
-                shift = emp.shifts[diffDays];
+            const td = document.createElement('td'), shift = getEffectiveShift(emp, d);
+            const isPending = hasPending && pendingWeeks.get(key).shifts[emp.id] && JSON.stringify(pendingWeeks.get(key).shifts[emp.id][d]) !== JSON.stringify(emp.shifts[d]);
+            const block = document.createElement('div');
+            if (shift) {
+                block.className = 'shift-block' + (isPending ? ' pending' : '');
+                block.innerHTML = `<span class="time">${formatTime(shift.start)} – ${formatTime(shift.end)}</span><span class="position">${esc(shift.position)}</span><span class="hours">${shift.hours} hrs</span>`;
+                block.addEventListener('click', e => { e.stopPropagation(); if (!isMgr) return showToast('Only managers can edit shifts'); openShiftEditor(emp.id, d); });
+            } else {
+                block.className = 'shift-block empty';
+                block.innerText = '—';
+                block.addEventListener('click', e => { e.stopPropagation(); if (!isMgr) return showToast('Only managers can add shifts'); openShiftEditor(emp.id, d, true); });
             }
+            td.appendChild(block); tr.appendChild(td);
         }
+        tbody.appendChild(tr);
+    });
+}
+function renderTotalsRow(group, rowId) {
+    const row = $(rowId); if (!row) return;
+    const tot = Array(7).fill(0);
+    group.forEach(emp => { for (let d = 0; d < 7; d++) { const s = getEffectiveShift(emp, d); if (s) tot[d] += s.hours; } });
+    const cells = row.querySelectorAll('td');
+    for (let d = 0; d < 7; d++) cells[d + 1].innerText = `${tot[d]}h`;
+}
+function renderSchedule() {
+    const end = addDays(weekStartDate, 6);
+    const mn = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    $('weekLabel').innerText = `${mn[weekStartDate.getMonth()]} ${weekStartDate.getDate()} – ${mn[end.getMonth()]} ${end.getDate()}, ${end.getFullYear()}`;
+    const dn = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const fohThs = document.querySelectorAll('#fohShiftsTable thead th'), bohThs = document.querySelectorAll('#bohShiftsTable thead th');
+    for (let i = 0; i < 7; i++) { const d = getDayDateFromWeek(i), l = `${dn[i]} ${d.getMonth()+1}/${d.getDate()}`; fohThs[i+1].innerText = l; bohThs[i+1].innerText = l; }
+    const foh = employees.filter(e => e.type === 'foh'), boh = employees.filter(e => e.type === 'boh');
+    renderGroupTable($('fohShiftsTableBody'), foh);
+    renderGroupTable($('bohShiftsTableBody'), boh);
+    renderTotalsRow(foh, 'fohTotalsRow');
+    renderTotalsRow(boh, 'bohTotalsRow');
+    $('draftBanner').classList.toggle('hidden', !(isManagerOrAssistant() && pendingWeeks.has(weekKey(weekStartDate))));
+    updateTodayCard();
+}
+function updateTodayCard() {
+    if (!currentUser || currentUser.role !== 'employee') { $('todayCard').classList.add('hidden'); return; }
+    $('todayCard').classList.remove('hidden');
+    $('todayEmployeeName').innerText = `Hi, ${currentUser.name.split(' ')[0]}!`;
+    $('todayDateStr').innerText = today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    $('todayShiftInfo').innerHTML = todayShift
+        ? `<div class="shift-time">${formatTime(todayShift.start)} – ${formatTime(todayShift.end)}</div><div class="shift-position">${esc(todayShift.position)} · ${todayShift.hours} hrs</div>`
+        : '<div class="no-shift">No shift today 🎉</div>';
+}
 
-        if (shift) {
-            todayShiftInfo.innerHTML = `
-                <div class="shift-time">${formatTime(shift.start)} – ${formatTime(shift.end)}</div>
-                <div class="shift-position">${shift.position} · ${shift.hours} hrs</div>
-            `;
-        } else {
-            todayShiftInfo.innerHTML = '<div class="no-shift">No shift today 🎉</div>';
-        }
+// ---------- shift editor ----------
+function openShiftEditor(empId, dayIdx) {
+    if (!isManagerOrAssistant()) return showToast('Only managers can edit shifts');
+    editingEmpId = empId; editingDayIdx = dayIdx;
+    const emp = employees.find(e => e.id === empId), shift = getEffectiveShift(emp, dayIdx);
+    if (shift) {
+        $('shiftStart').value = shift.start; $('shiftEnd').value = shift.end; $('shiftPosition').value = shift.position;
+        $('deleteShiftBtn').style.display = 'inline-flex';
+    } else {
+        $('shiftStart').value = '09:00'; $('shiftEnd').value = '17:00';
+        $('shiftPosition').value = emp.roles.includes('server') ? 'Server' : emp.roles.includes('chef') ? 'Chef' : 'Line Cook';
+        $('deleteShiftBtn').style.display = 'none';
     }
-
-    function updateDraftBanner() {
-        const isMgr = isManagerOrAssistant();
-        const key = weekKey(weekStartDate);
-        if (isMgr && pendingWeeks.has(key)) {
-            draftBanner.classList.remove('hidden');
-        } else {
-            draftBanner.classList.add('hidden');
-        }
-    }
-
-    // ============================================================
-    // SHIFT EDITOR
-    // ============================================================
-    function openShiftEditor(empId, dayIdx, isNew = false) {
-        if (!isManagerOrAssistant()) {
-            showToast('Only managers can edit shifts');
-            return;
-        }
-        editingEmpId = empId;
-        editingDayIdx = dayIdx;
-        const emp = employees.find(e => e.id === empId);
-        const shift = getEffectiveShift(emp, dayIdx);
-
-        if (shift) {
-            shiftStart.value = shift.start;
-            shiftEnd.value = shift.end;
-            shiftPosition.value = shift.position;
-            deleteShiftBtn.style.display = 'inline-flex';
-        } else {
-            shiftStart.value = '09:00';
-            shiftEnd.value = '17:00';
-            if (emp.roles.includes('server')) shiftPosition.value = 'Server';
-            else if (emp.roles.includes('chef')) shiftPosition.value = 'Chef';
-            else shiftPosition.value = 'Line Cook';
-            deleteShiftBtn.style.display = 'none';
-        }
-
-        popupOverlay.classList.add('active');
-        shiftEditorPopup.classList.add('active');
-    }
-
-    function closeShiftEditor() {
-        popupOverlay.classList.remove('active');
-        shiftEditorPopup.classList.remove('active');
-        editingEmpId = null;
-        editingDayIdx = null;
-    }
-
-    function stageShiftChange(empId, dayIdx, newShift) {
-        const key = weekKey(weekStartDate);
-        if (!pendingWeeks.has(key)) {
-            const shifts = {};
-            employees.forEach(emp => {
-                shifts[emp.id] = emp.shifts.map(s => s ? { ...s } : null);
-            });
-            pendingWeeks.set(key, { shifts });
-        }
-        const pending = pendingWeeks.get(key);
-        if (!pending.shifts[empId]) {
-            const emp = employees.find(e => e.id === empId);
-            pending.shifts[empId] = emp.shifts.map(s => s ? { ...s } : null);
-        }
-        pending.shifts[empId][dayIdx] = newShift;
-    }
-
-    function saveShift() {
-        if (!editingEmpId || editingDayIdx === null) return;
-
-        const start = shiftStart.value;
-        const end = shiftEnd.value;
-        if (!start || !end) {
-            showToast('Please enter both start and end times');
-            return;
-        }
-
-        const [sh, sm] = start.split(':').map(Number);
-        const [eh, em] = end.split(':').map(Number);
-        let hours = (eh + em/60) - (sh + sm/60);
-        if (hours <= 0) hours += 24;
-        hours = Math.round(hours * 10) / 10;
-
-        stageShiftChange(editingEmpId, editingDayIdx, { start, end, position: shiftPosition.value, hours });
-
-        closeShiftEditor();
-        renderSchedule();
-        showToast('Shift change staged — approve all changes to publish');
-    }
-
-    function deleteShift() {
-        if (!editingEmpId || editingDayIdx === null) return;
-        stageShiftChange(editingEmpId, editingDayIdx, null);
-        closeShiftEditor();
-        renderSchedule();
-        showToast('Shift removal staged — approve all changes to publish');
-    }
-
-    // ============================================================
-    // APPROVE / DISCARD ALL SCHEDULE CHANGES
-    // ============================================================
-    function approveAllChanges() {
-        if (!isManagerOrAssistant()) return;
-        const key = weekKey(weekStartDate);
-        if (!pendingWeeks.has(key)) return;
-
-        const pending = pendingWeeks.get(key);
-        employees.forEach(emp => {
-            if (pending.shifts[emp.id]) {
-                emp.shifts = pending.shifts[emp.id].map(s => s ? { ...s } : null);
-            }
-        });
-        pendingWeeks.delete(key);
-
-        renderSchedule();
-        notifyUpdate('✅ Schedule changes approved & published to everyone');
-    }
-
-    function discardAllChanges() {
-        if (!isManagerOrAssistant()) return;
-        const key = weekKey(weekStartDate);
-        pendingWeeks.delete(key);
-        renderSchedule();
-        showToast('Pending changes discarded');
-    }
-
-    // ============================================================
-    // COPY TO NEXT WEEK (staged)
-    // ============================================================
-    function copyToNextWeek() {
-        if (!isManagerOrAssistant()) {
-            showToast('Only managers can copy schedules');
-            return;
-        }
-        const nextWeekStart = new Date(weekStartDate);
-        nextWeekStart.setDate(nextWeekStart.getDate() + 7);
-        const nextKey = weekKey(nextWeekStart);
-
+    $('popupOverlay').classList.add('active'); $('shiftEditorPopup').classList.add('active');
+}
+function closeShiftEditor() { $('popupOverlay').classList.remove('active'); $('shiftEditorPopup').classList.remove('active'); editingEmpId = null; editingDayIdx = null; }
+function stageShiftChange(empId, dayIdx, newShift) {
+    const key = weekKey(weekStartDate);
+    if (!pendingWeeks.has(key)) {
         const shifts = {};
-        employees.forEach(emp => {
-            const effective = [];
-            for (let d = 0; d < 7; d++) {
-                const s = getEffectiveShift(emp, d);
-                effective.push(s ? { ...s } : null);
-            }
-            shifts[emp.id] = effective;
-        });
-        pendingWeeks.set(nextKey, { shifts });
-
-        weekStartDate = nextWeekStart;
-        renderSchedule();
-        showToast('📋 Schedule copied to next week as pending. Approve to publish.');
+        employees.forEach(e => { shifts[e.id] = e.shifts.map(s => s ? { ...s } : null); });
+        pendingWeeks.set(key, { shifts });
     }
+    pendingWeeks.get(key).shifts[empId][dayIdx] = newShift;
+}
+function saveShift() {
+    if (!editingEmpId || editingDayIdx === null) return;
+    const start = $('shiftStart').value, end = $('shiftEnd').value;
+    if (!start || !end) return showToast('Please enter both start and end times');
+    const [sh, sm] = start.split(':').map(Number), [eh, em] = end.split(':').map(Number);
+    let hours = (eh + em/60) - (sh + sm/60); if (hours <= 0) hours += 24;
+    stageShiftChange(editingEmpId, editingDayIdx, { start, end, position: $('shiftPosition').value, hours: Math.round(hours * 10) / 10 });
+    closeShiftEditor(); renderSchedule(); showToast('Shift change staged — approve all changes to publish');
+}
+function deleteShift() {
+    if (!editingEmpId || editingDayIdx === null) return;
+    stageShiftChange(editingEmpId, editingDayIdx, null);
+    closeShiftEditor(); renderSchedule(); showToast('Shift removal staged — approve all changes to publish');
+}
+async function approveAllChanges() {
+    if (!isManagerOrAssistant()) return;
+    const key = weekKey(weekStartDate); if (!pendingWeeks.has(key)) return;
+    const pending = pendingWeeks.get(key), rows = [];
+    employees.forEach(emp => (pending.shifts[emp.id] || emp.shifts).forEach((s, i) => {
+        if (s) rows.push({ user_id: emp.id, shift_date: ymd(addDays(weekStartDate, i)), start_time: s.start, end_time: s.end, position: s.position, hours: s.hours });
+    }));
+    let r = await sb.from('shifts').delete().gte('shift_date', ymd(weekStartDate)).lte('shift_date', ymd(addDays(weekStartDate, 6)));
+    if (!r.error && rows.length) r = await sb.from('shifts').insert(rows);
+    if (r.error) return showToast('Could not save: ' + r.error.message, 'denied');
+    pendingWeeks.delete(key); await loadWeekShifts(); renderSchedule();
+    notifyUpdate(`✅ The schedule for the week of ${formatDateShort(weekStartDate)} was updated. Log in to see your shifts.`, 'Schedule updated');
+}
+function discardAllChanges() {
+    if (!isManagerOrAssistant()) return;
+    pendingWeeks.delete(weekKey(weekStartDate)); renderSchedule(); showToast('Pending changes discarded');
+}
+async function copyToNextWeek() {
+    if (!isManagerOrAssistant()) return showToast('Only managers can copy schedules');
+    const next = addDays(weekStartDate, 7), shifts = {};
+    employees.forEach(emp => { shifts[emp.id] = []; for (let d = 0; d < 7; d++) { const s = getEffectiveShift(emp, d); shifts[emp.id].push(s ? { ...s } : null); } });
+    weekStartDate = next;
+    await loadWeekShifts();
+    pendingWeeks.set(weekKey(next), { shifts });
+    renderSchedule(); showToast('📋 Schedule copied to next week as pending. Approve to publish.');
+}
+async function goWeek(n) { weekStartDate = addDays(weekStartDate, n); await loadWeekShifts(); renderSchedule(); }
 
-    // ============================================================
-    // TIME-OFF REQUESTS (employee side)
-    // ============================================================
-    function openTimeoffPopup() {
-        const d = new Date();
-        d.setDate(d.getDate() + 7);
-        const startStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-        timeoffStartInput.value = startStr;
-        timeoffEndInput.value = startStr;
-        timeoffReasonInput.value = '';
-        timeoffWarning.classList.add('hidden');
-        checkTimeoffWarning();
-        popupOverlay.classList.add('active');
-        timeoffPopup.classList.add('active');
-    }
+// ---------- time off ----------
+function openTimeoffPopup() {
+    const s = ymd(addDays(today, 7));
+    $('timeoffStartInput').value = s; $('timeoffEndInput').value = s; $('timeoffReasonInput').value = '';
+    checkTimeoffWarning();
+    $('popupOverlay').classList.add('active'); $('timeoffPopup').classList.add('active');
+}
+function closeTimeoffPopup() { $('popupOverlay').classList.remove('active'); $('timeoffPopup').classList.remove('active'); }
+function checkTimeoffWarning() {
+    const v = $('timeoffStartInput').value;
+    $('timeoffWarning').classList.toggle('hidden', !(v && Math.round((parseYmd(v) - today) / 864e5) < 14));
+}
+async function submitTimeoff() {
+    if (!currentUser || currentUser.role !== 'employee') return showToast('Only employees can request time off');
+    const a = $('timeoffStartInput').value, b = $('timeoffEndInput').value;
+    if (!a || !b) return showToast('Please select start and end dates');
+    if (b < a) return showToast('End date must be after start date');
+    const { data, error } = await sb.from('timeoff').insert({ user_id: currentUser.id, start_date: a, end_date: b, reason: $('timeoffReasonInput').value.trim() || null }).select().single();
+    if (error) return showToast('Could not send request: ' + error.message, 'denied');
+    closeTimeoffPopup();
+    showToast(`📩 Time-off request sent (${formatDateShort(parseYmd(a))} – ${formatDateShort(parseYmd(b))})`);
+    api({ action: 'timeoff_submitted', id: data.id });
+}
+function renderTimeoffRequestsPanel() {
+    if (!isManagerOrAssistant()) return;
+    const pending = timeoffRequests.filter(r => r.status === 'pending');
+    $('timeoffCountBadge').innerText = `${pending.length} pending`;
+    if (!pending.length) { $('timeoffRequestsList').innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i> No pending requests</div>'; return; }
+    $('timeoffRequestsList').innerHTML = [...pending].sort((a, b) => a.start - b.start).map(req => {
+        const urgent = Math.round((req.start - today) / 864e5) < 14;
+        return `<div class="request-item"><div class="request-info"><span class="request-name">${esc(req.empName)}</span><span class="request-detail">${formatDateShort(req.start)} – ${formatDateShort(req.end)}</span><span class="request-date">Reason: ${esc(req.reason)}</span>${urgent ? '<span class="urgent-tag">⚠️ Less than 2 weeks away</span>' : ''}</div><div class="request-actions"><button class="approve-btn" onclick="decideTimeoff(${req.id},'approved')"><i class="fas fa-check"></i> Approve</button><button class="deny-btn" onclick="decideTimeoff(${req.id},'denied')"><i class="fas fa-times"></i> Deny</button></div></div>`;
+    }).join('');
+}
+window.decideTimeoff = async function (id, status) {
+    const req = timeoffRequests.find(r => r.id === id); if (!req) return;
+    const { error } = await sb.from('timeoff').update({ status }).eq('id', id);
+    if (error) return showToast('Could not update: ' + error.message, 'denied');
+    await loadTimeoff(); renderTimeoffRequestsPanel();
+    const word = status === 'approved' ? 'APPROVED' : 'DENIED', range = `${formatDateShort(req.start)} – ${formatDateShort(req.end)}`;
+    showToast(`${status === 'approved' ? '✅' : '❌'} Time-off ${status} for ${req.empName} (${range})`, status === 'approved' ? '' : 'denied');
+    api({ action: 'notify', userId: req.empId, subject: `Your time-off request was ${status}`, message: `Your time-off request for ${range} has been ${word}.` });
+};
 
-    function closeTimeoffPopup() {
-        popupOverlay.classList.remove('active');
-        timeoffPopup.classList.remove('active');
-    }
+// ---------- invites ----------
+async function sendInvite() {
+    if (!isManagerOrAssistant()) return;
+    const email = $('inviteEmailInput').value.trim(), role = $('inviteRoleSelect').value;
+    if (!email) return showToast('Please enter an email address');
+    const r = await api({ action: 'invite', email, role });
+    if (!r) return;
+    $('inviteEmailInput').value = '';
+    showToast(`✉️ Invitation emailed to ${email}. Set their name, type and job in Supabase > profiles.`);
+}
+function copyInviteLink() { navigator.clipboard?.writeText($('inviteLinkText').innerText).catch(() => {}); showToast('📋 Invite link copied to clipboard'); }
+function copyGeneralLink() { navigator.clipboard?.writeText($('generalInviteLink').innerText).catch(() => {}); showToast('📋 Login link copied'); }
 
-    function checkTimeoffWarning() {
-        const startVal = timeoffStartInput.value;
-        if (!startVal) { timeoffWarning.classList.add('hidden'); return; }
-        const parts = startVal.split('-').map(Number);
-        const startDate = new Date(parts[0], parts[1]-1, parts[2]);
-        const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const diffDays = Math.round((startDate - todayDate) / 86400000);
-        if (diffDays < 14) {
-            timeoffWarning.classList.remove('hidden');
-        } else {
-            timeoffWarning.classList.add('hidden');
-        }
-    }
+// ---------- init ----------
+async function initApp() {
+    $('generalInviteLink').innerText = location.origin + location.pathname;
+    await loadEmployees();
+    await Promise.all([loadWeekShifts(), loadEvents(), loadTimeoff(), currentUser.role === 'employee' ? loadTodayShift() : null]);
+    applyRoleUI(); renderCalendar(); renderSchedule();
+}
 
-    function submitTimeoff() {
-        if (!currentUser || currentUser.role !== 'employee') {
-            showToast('Only employees can request time off');
-            return;
-        }
-        const startVal = timeoffStartInput.value;
-        const endVal = timeoffEndInput.value;
-        if (!startVal || !endVal) {
-            showToast('Please select start and end dates');
-            return;
-        }
-        const startParts = startVal.split('-').map(Number);
-        const endParts = endVal.split('-').map(Number);
-        const startDate = new Date(startParts[0], startParts[1]-1, startParts[2]);
-        const endDate = new Date(endParts[0], endParts[1]-1, endParts[2]);
-        if (endDate < startDate) {
-            showToast('End date must be after start date');
-            return;
-        }
-
-        const reason = timeoffReasonInput.value.trim();
-
-        timeoffRequests.push({
-            id: nextTimeoffId++,
-            empId: currentUser.id,
-            empName: currentUser.name,
-            start: startDate,
-            end: endDate,
-            reason: reason || '(no reason given)',
-            status: 'pending',
-            requestedAt: new Date()
-        });
-
-        closeTimeoffPopup();
-        renderTimeoffRequestsPanel();
-        notifyUpdate(`📩 ${currentUser.name} requested time off (${formatDateShort(startDate)} – ${formatDateShort(endDate)})`);
-    }
-
-    // ============================================================
-    // MANAGER PANEL: TIME OFF APPROVALS
-    // ============================================================
-    function renderTimeoffRequestsPanel() {
-        if (!isManagerOrAssistant()) return;
-
-        const pending = timeoffRequests.filter(r => r.status === 'pending');
-        timeoffCountBadge.innerText = `${pending.length} pending`;
-
-        if (pending.length === 0) {
-            timeoffRequestsList.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i> No pending requests</div>';
-            return;
-        }
-
-        const sorted = [...pending].sort((a, b) => a.start - b.start);
-        timeoffRequestsList.innerHTML = sorted.map(req => {
-            const daysAway = Math.round((req.start - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
-            const isUrgent = daysAway < 14;
-            return `
-                <div class="request-item">
-                    <div class="request-info">
-                        <span class="request-name">${req.empName}</span>
-                        <span class="request-detail">${formatDateShort(req.start)} – ${formatDateShort(req.end)}</span>
-                        <span class="request-date">Reason: ${req.reason}</span>
-                        ${isUrgent ? '<span class="urgent-tag">⚠️ Less than 2 weeks away</span>' : ''}
-                    </div>
-                    <div class="request-actions">
-                        <button class="approve-btn" onclick="approveTimeoff(${req.id})"><i class="fas fa-check"></i> Approve</button>
-                        <button class="deny-btn" onclick="denyTimeoff(${req.id})"><i class="fas fa-times"></i> Deny</button>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-
-    window.approveTimeoff = function(id) {
-        const req = timeoffRequests.find(r => r.id === id);
-        if (!req) return;
-        req.status = 'approved';
-        renderTimeoffRequestsPanel();
-        notifyUpdate(`✅ Time-off approved for ${req.empName} (${formatDateShort(req.start)} – ${formatDateShort(req.end)})`);
-        console.log(`📧 Email sent to ${req.empName}: Your time-off request has been APPROVED.`);
-    };
-
-    window.denyTimeoff = function(id) {
-        const req = timeoffRequests.find(r => r.id === id);
-        if (!req) return;
-        req.status = 'denied';
-        renderTimeoffRequestsPanel();
-        notifyUpdate(`❌ Time-off denied for ${req.empName} (${formatDateShort(req.start)} – ${formatDateShort(req.end)})`);
-        console.log(`📧 Email sent to ${req.empName}: Your time-off request has been DENIED.`);
-    };
-
-    // ============================================================
-    // INVITES
-    // ============================================================
-    function sendInvite() {
-        if (!isManagerOrAssistant()) return;
-        const email = inviteEmailInput.value.trim();
-        const role = inviteRoleSelect.value;
-        if (!email) {
-            showToast('Please enter an email address');
-            return;
-        }
-        const token = Math.random().toString(36).substring(2, 10);
-        const link = `https://springgardens.draper/join/${token}?role=${role}&email=${encodeURIComponent(email)}`;
-        inviteLinkText.innerText = link;
-        inviteLinkBox.style.display = 'flex';
-        inviteEmailInput.value = '';
-        notifyUpdate(`✉️ Invitation sent to ${email} as ${role}`);
-        console.log(`📧 Email invitation sent to ${email} with link: ${link}`);
-    }
-
-    function copyInviteLink() {
-        const text = inviteLinkText.innerText;
-        navigator.clipboard?.writeText(text).catch(()=>{});
-        showToast('📋 Invite link copied to clipboard');
-    }
-
-    function copyGeneralLink() {
-        const text = document.getElementById('generalInviteLink').innerText;
-        navigator.clipboard?.writeText(text).catch(()=>{});
-        showToast('📋 General team link copied');
-    }
-
-    // ============================================================
-    // INIT
-    // ============================================================
-    function initApp() {
-        applyRoleUI();
-        renderCalendar();
-        renderSchedule();
-        renderTimeoffRequestsPanel();
-    }
-
-    // ============================================================
-    // EVENT LISTENERS
-    // ============================================================
-    loginBtn.addEventListener('click', login);
-    loginPassword.addEventListener('keypress', (e) => { if (e.key === 'Enter') login(); });
-    logoutBtn.addEventListener('click', logout);
-
-    manualNotifyBtn.addEventListener('click', () => {
-        if (!isManagerOrAssistant()) {
-            showToast('Only managers can send notifications');
-            return;
-        }
-        notifyUpdate('Manual notification sent to all employees (web + email)');
-    });
-
-    prevMonthBtn.addEventListener('click', () => {
-        if (currentMonth === 0) { currentMonth = 11; currentYear--; }
-        else currentMonth--;
-        renderCalendar();
-    });
-    nextMonthBtn.addEventListener('click', () => {
-        if (currentMonth === 11) { currentMonth = 0; currentYear++; }
-        else currentMonth++;
-        renderCalendar();
-    });
-
-    prevWeekBtn.addEventListener('click', () => {
-        weekStartDate.setDate(weekStartDate.getDate() - 7);
-        renderSchedule();
-    });
-    nextWeekBtn.addEventListener('click', () => {
-        weekStartDate.setDate(weekStartDate.getDate() + 7);
-        renderSchedule();
-    });
-    copyNextWeekBtn.addEventListener('click', copyToNextWeek);
-    approveDraftBtn.addEventListener('click', approveAllChanges);
-    discardDraftBtn.addEventListener('click', discardAllChanges);
-
-    requestTimeOffBtn.addEventListener('click', openTimeoffPopup);
-    timeoffStartInput.addEventListener('change', checkTimeoffWarning);
-    timeoffEndInput.addEventListener('change', checkTimeoffWarning);
-    cancelTimeoffBtn.addEventListener('click', closeTimeoffPopup);
-    submitTimeoffBtn.addEventListener('click', submitTimeoff);
-
-    cancelShiftBtn.addEventListener('click', closeShiftEditor);
-    saveShiftBtn.addEventListener('click', saveShift);
-    deleteShiftBtn.addEventListener('click', deleteShift);
-
-    cancelEventBtn.addEventListener('click', closeEventEditor);
-    saveEventBtn.addEventListener('click', saveEvent);
-
-    sendInviteBtn.addEventListener('click', sendInvite);
-    copyInviteLinkBtn.addEventListener('click', copyInviteLink);
-    copyGeneralLinkBtn.addEventListener('click', copyGeneralLink);
-
-    popupOverlay.addEventListener('click', () => {
-        closeShiftEditor();
-        closeEventEditor();
-        closeTimeoffPopup();
-    });
-
-    // ============================================================
-    // START
-    // ============================================================
-    loginScreen.classList.remove('hidden');
-    appContainer.style.display = 'none';
+// ---------- listeners ----------
+$('manualNotifyBtn').addEventListener('click', () => {
+    if (!isManagerOrAssistant()) return showToast('Only managers can send notifications');
+    const m = prompt('Message to email to all staff:');
+    if (m && m.trim()) notifyUpdate(m.trim(), 'Message from management');
+});
+$('prevMonthBtn').addEventListener('click', () => { if (currentMonth === 0) { currentMonth = 11; currentYear--; } else currentMonth--; renderCalendar(); });
+$('nextMonthBtn').addEventListener('click', () => { if (currentMonth === 11) { currentMonth = 0; currentYear++; } else currentMonth++; renderCalendar(); });
+$('prevWeekBtn').addEventListener('click', () => goWeek(-7));
+$('nextWeekBtn').addEventListener('click', () => goWeek(7));
+$('copyNextWeekBtn').addEventListener('click', copyToNextWeek);
+$('approveDraftBtn').addEventListener('click', approveAllChanges);
+$('discardDraftBtn').addEventListener('click', discardAllChanges);
+$('requestTimeOffBtn').addEventListener('click', openTimeoffPopup);
+$('timeoffStartInput').addEventListener('change', checkTimeoffWarning);
+$('cancelTimeoffBtn').addEventListener('click', closeTimeoffPopup);
+$('submitTimeoffBtn').addEventListener('click', submitTimeoff);
+$('cancelShiftBtn').addEventListener('click', closeShiftEditor);
+$('saveShiftBtn').addEventListener('click', saveShift);
+$('deleteShiftBtn').addEventListener('click', deleteShift);
+$('cancelEventBtn').addEventListener('click', closeEventEditor);
+$('saveEventBtn').addEventListener('click', saveEvent);
+$('sendInviteBtn').addEventListener('click', sendInvite);
+$('copyInviteLinkBtn').addEventListener('click', copyInviteLink);
+$('copyGeneralLinkBtn').addEventListener('click', copyGeneralLink);
+$('popupOverlay').addEventListener('click', () => { closeShiftEditor(); closeEventEditor(); closeTimeoffPopup(); });
 </script>
 </body>
 </html>
