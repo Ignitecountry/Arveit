@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <!-- UPGRADED SDK FOR PASSKEYS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spring Gardens Draper · Staff Hub</title>
@@ -11,7 +12,6 @@
         body { background:#093116; color:#1e2b2f; padding:16px; min-height:100vh; display:flex; justify-content:center; align-items:flex-start; }
         .app-container { max-width:1440px; width:100%; background:#c0e4d3; border-radius:24px; box-shadow:0 20px 40px -10px rgba(30,70,50,.15); overflow:hidden; padding:20px; border:1px solid #dde9e2; }
 
-        /* LOGIN */
         .login-screen { position:fixed; inset:0; background:linear-gradient(135deg,#1e4a3b 0%,#2a6b55 100%); display:flex; align-items:center; justify-content:center; z-index:5000; padding:16px; }
         .login-screen.hidden { display:none; }
         .login-box { background:white; border-radius:24px; padding:32px 24px; width:100%; max-width:420px; box-shadow:0 30px 60px -15px rgba(0,0,0,.4); }
@@ -25,7 +25,6 @@
         .login-box .login-hint { text-align:center; font-size:.75rem; color:#7c9188; margin-top:16px; line-height:1.6; }
         .login-box .login-hint strong { color:#1e4a3b; }
 
-        /* HEADER */
         .top-bar { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:12px; }
         .brand h1 { font-size:1.5rem; font-weight:600; letter-spacing:-.5px; color:#1e4a3b; }
         .brand span { font-weight:350; color:#6b7f78; font-size:.85rem; display:block; margin-top:2px; }
@@ -34,14 +33,30 @@
         .user-badge .user-name { font-weight:600; color:#1e4a3b; }
         .user-badge .logout-btn { background:transparent; border:1px solid #bdd2c7; border-radius:30px; padding:3px 10px; font-size:.7rem; font-weight:500; cursor:pointer; color:#1e4a3b; transition:.15s; }
         .user-badge .logout-btn:hover { background:#d9e8e1; }
+        
+        /* COMPACT NOTIF SETTINGS BUTTON */
+        .notif-settings-btn {
+            background: #f4f9f6;
+            border: 1px solid #bdd2c7;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #1e4a3b;
+            transition: .15s;
+            font-size: .85rem;
+        }
+        .notif-settings-btn:hover { background: #e2ede7; }
 
-        /* NOTIF */
         .notif-bar { background:#fcf9e8; border-left:4px solid #d4a74c; padding:10px 14px; border-radius:14px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; font-size:.8rem; color:#5e4e2e; flex-wrap:wrap; gap:10px; }
         .notif-bar i { margin-right:6px; color:#b3862d; }
-        .ping-btn { background:transparent; border:1px solid #c9b27c; padding:5px 12px; border-radius:30px; font-size:.75rem; font-weight:500; cursor:pointer; color:#5e4e2e; transition:.15s; }
+        .notif-actions { display:flex; gap:6px; flex-wrap:wrap; }
+        .ping-btn { background:transparent; border:1px solid #c9b27c; padding:5px 12px; border-radius:30px; font-size:.75rem; font-weight:500; cursor:pointer; color:#5e4e2e; transition:.15s; display:inline-flex; align-items:center; gap:5px; }
         .ping-btn:hover { background:#e7dfc6; }
 
-        /* TODAY */
         .today-card { background:linear-gradient(135deg,#1e4a3b 0%,#2a6b55 100%); color:white; border-radius:20px; padding:18px 20px; margin-bottom:18px; box-shadow:0 10px 25px -5px rgba(30,74,59,.4); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; }
         .today-card.hidden { display:none; }
         .today-card .today-label { font-size:.7rem; text-transform:uppercase; letter-spacing:1.2px; opacity:.8; margin-bottom:4px; }
@@ -52,7 +67,6 @@
         .today-shift-info .shift-position { font-size:.8rem; opacity:.85; margin-top:2px; }
         .today-shift-info .no-shift { font-size:.95rem; opacity:.9; font-weight:500; }
 
-        /* CALENDAR */
         .calendar-section { background:#195e49; border-radius:24px; border:1px solid #e0eae4; padding:22px 22px 18px; box-shadow:0 4px 12px rgba(0,20,10,.02); margin-bottom:24px; max-width:600px; margin-left:auto; margin-right:auto; }
         .calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; margin-top:8px; }
         .cal-day-name { text-align:center; font-size:.65rem; font-weight:600; text-transform:uppercase; color:#c9dfd4; padding:4px 0; }
@@ -79,7 +93,6 @@
         .cal-day.timeoff-approved .event-title { color:#eafff2; }
         .cal-day.timeoff-denied { background:#ececec !important; border-color:#c8c8c8 !important; color:#666; }
 
-        /* SCHEDULE */
         .schedule-section { margin-top:4px; }
         .schedule-header-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
         .schedule-header-bar h2 { font-size:1.15rem; font-weight:600; color:#1e3f34; display:flex; align-items:center; gap:8px; }
@@ -125,7 +138,6 @@
         .shift-list-item { display:flex; justify-content:space-between; align-items:center; gap:6px; padding:4px 6px; background:white; border:1px solid #e0eae4; border-radius:8px; margin-bottom:4px; font-size:.75rem; }
         .shift-list-item button { background:#a1411c; color:white; border:none; border-radius:6px; padding:2px 8px; font-size:.65rem; cursor:pointer; }
 
-        /* MANAGER */
         .manager-tools { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; align-items:center; }
         .btn-small { background:#1e4a3b; color:white; border:none; border-radius:30px; padding:8px 14px; font-size:.78rem; font-weight:500; cursor:pointer; transition:.15s; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
         .btn-small:hover { background:#143b2e; }
@@ -174,22 +186,26 @@
         .invite-link-box .copy-btn { background:#1e4a3b; color:white; border:none; border-radius:20px; padding:4px 12px; font-size:.7rem; cursor:pointer; }
         .invite-link-box .copy-btn:hover { background:#143b2e; }
 
-        /* ROLES PANEL */
-        .role-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; background:#f8fbf9; border:1px solid #e0eae4; border-radius:10px; margin-bottom:6px; font-size:.8rem; }
-        .role-row .role-name { font-weight:600; color:#1e3f34; flex:1; line-height:1.25; }
-        .role-row .role-name .role-job { font-weight:400; color:#6b7f78; font-size:.7rem; }
-        .role-row label { display:flex; align-items:center; gap:4px; font-size:.72rem; color:#4b6b5e; cursor:pointer; white-space:nowrap; }
-        .role-row input[type="checkbox"] { accent-color:#2a6b55; cursor:pointer; width:14px; height:14px; }
+        .role-row { display:flex; align-items:center; gap:12px; padding:10px 12px; background:#f8fbf9; border:1px solid #e0eae4; border-radius:12px; margin-bottom:6px; font-size:.8rem; }
+        .role-toggles { display:flex; flex-direction:column; gap:4px; padding-right:10px; border-right:1px solid #e0eae4; min-width:60px; }
+        .role-toggles label { display:flex; align-items:center; gap:5px; font-size:.7rem; color:#4b6b5e; cursor:pointer; white-space:nowrap; }
+        .role-toggles input[type="checkbox"] { accent-color:#2a6b55; cursor:pointer; width:14px; height:14px; }
+        .role-person { flex:1; display:flex; flex-direction:column; gap:2px; min-width:0; }
+        .role-person .role-name { font-weight:600; color:#1e3f34; font-size:.85rem; }
+        .role-person .role-job { font-weight:400; color:#6b7f78; font-size:.7rem; text-transform:uppercase; letter-spacing:.3px; }
+        .role-person .role-phone-input { margin-top:4px; padding:4px 8px; border:1px solid #d0dfd7; border-radius:8px; font-size:.72rem; background:white; color:#1e2b2f; max-width:220px; }
+        .role-person .role-phone-input:focus { outline:2px solid #a8c9b9; border-color:transparent; }
+        .role-phone-save { margin-top:4px; background:#2a6b55; color:white; border:none; border-radius:20px; padding:3px 10px; font-size:.65rem; cursor:pointer; width:fit-content; }
+        .role-phone-save:hover { background:#1e5442; }
 
-        /* POPUPS */
-        .shift-editor-popup, .event-editor-popup, .timeoff-popup { background:#fff; border-radius:20px; box-shadow:0 12px 30px rgba(0,40,20,.2); padding:20px; border:1px solid #d0e2d9; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:1000; width:calc(100% - 32px); max-width:380px; display:none; max-height:90vh; overflow-y:auto; }
-        .shift-editor-popup.active, .event-editor-popup.active, .timeoff-popup.active { display:block; }
+        .shift-editor-popup, .event-editor-popup, .timeoff-popup, .broadcast-popup, .notif-settings-popup { background:#fff; border-radius:20px; box-shadow:0 12px 30px rgba(0,40,20,.2); padding:20px; border:1px solid #d0e2d9; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:1000; width:calc(100% - 32px); max-width:380px; display:none; max-height:90vh; overflow-y:auto; }
+        .shift-editor-popup.active, .event-editor-popup.active, .timeoff-popup.active, .broadcast-popup.active, .notif-settings-popup.active { display:block; }
         .popup-overlay { position:fixed; inset:0; background:rgba(0,20,10,.3); backdrop-filter:blur(3px); z-index:999; display:none; }
         .popup-overlay.active { display:block; }
-        .shift-editor-popup h3, .event-editor-popup h3, .timeoff-popup h3 { margin-bottom:16px; color:#1e4a3b; font-size:1.05rem; }
-        .shift-editor-popup label, .event-editor-popup label, .timeoff-popup label { display:block; font-size:.8rem; color:#4b6b5e; margin-bottom:4px; font-weight:500; }
-        .shift-editor-popup input, .shift-editor-popup select, .event-editor-popup input, .event-editor-popup select, .timeoff-popup input, .timeoff-popup select, .timeoff-popup textarea { width:100%; padding:8px 12px; border:1px solid #d0dfd7; border-radius:12px; font-size:.9rem; margin-bottom:12px; background:white; color:#1e2b2f; }
-        .shift-editor-popup input:focus, .shift-editor-popup select:focus, .event-editor-popup input:focus, .event-editor-popup select:focus, .timeoff-popup input:focus, .timeoff-popup select:focus, .timeoff-popup textarea:focus { outline:2px solid #a8c9b9; border-color:transparent; }
+        .shift-editor-popup h3, .event-editor-popup h3, .timeoff-popup h3, .broadcast-popup h3, .notif-settings-popup h3 { margin-bottom:16px; color:#1e4a3b; font-size:1.05rem; }
+        .shift-editor-popup label, .event-editor-popup label, .timeoff-popup label, .broadcast-popup label, .notif-settings-popup label { display:block; font-size:.8rem; color:#4b6b5e; margin-bottom:4px; font-weight:500; }
+        .shift-editor-popup input, .shift-editor-popup select, .event-editor-popup input, .event-editor-popup select, .timeoff-popup input, .timeoff-popup select, .timeoff-popup textarea, .broadcast-popup input, .broadcast-popup select, .broadcast-popup textarea, .notif-settings-popup input, .notif-settings-popup select, .notif-settings-popup textarea { width:100%; padding:8px 12px; border:1px solid #d0dfd7; border-radius:12px; font-size:.9rem; margin-bottom:12px; background:white; color:#1e2b2f; }
+        .shift-editor-popup input:focus, .shift-editor-popup select:focus, .event-editor-popup input:focus, .event-editor-popup select:focus, .timeoff-popup input:focus, .timeoff-popup select:focus, .timeoff-popup textarea:focus, .broadcast-popup input:focus, .broadcast-popup select:focus, .broadcast-popup textarea:focus, .notif-settings-popup input:focus, .notif-settings-popup select:focus, .notif-settings-popup textarea:focus { outline:2px solid #a8c9b9; border-color:transparent; }
         .popup-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:6px; flex-wrap:wrap; }
         .repeat-options { background:#f4f9f6; border-radius:10px; padding:10px; margin-bottom:12px; border:1px solid #d0e2d9; }
         .repeat-options label { display:flex; align-items:center; gap:8px; font-size:.8rem; font-weight:500; color:#1e4a3b; margin-bottom:6px; }
@@ -200,7 +216,10 @@
         .employee-timeoff-bar .info { font-size:.8rem; color:#4b6b5e; }
         .employee-timeoff-bar .info strong { color:#1e4a3b; }
 
-        /* TOAST */
+        .broadcast-channels, .notif-prefs-channels { display:flex; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+        .broadcast-channels label, .notif-prefs-channels label { display:flex; align-items:center; gap:6px; font-size:.8rem; color:#1e4a3b; background:#f4f9f6; border:1px solid #d0e2d9; border-radius:30px; padding:6px 12px; cursor:pointer; font-weight:500; }
+        .broadcast-channels input[type="checkbox"], .notif-prefs-channels input[type="checkbox"] { accent-color:#2a6b55; cursor:pointer; }
+
         .toast-container { position:fixed; bottom:16px; right:16px; left:16px; z-index:1200; display:flex; flex-direction:column; gap:8px; align-items:flex-end; pointer-events:none; }
         .toast { background:#1e4a3b; color:white; padding:12px 18px; border-radius:30px; box-shadow:0 10px 25px rgba(0,0,0,.2); font-size:.8rem; display:flex; align-items:center; gap:8px; animation:slideIn .25s ease; max-width:100%; pointer-events:auto; }
         .toast.warning { background:#b3862d; }
@@ -208,7 +227,6 @@
         .toast.denied { background:#a1411c; }
         @keyframes slideIn { from { transform:translateX(120%); opacity:0; } to { transform:translateX(0); opacity:1; } }
 
-        /* RESPONSIVE */
         @media (max-width:900px) { .manager-panel-grid { grid-template-columns:1fr; } }
         @media (max-width:768px) { .calendar-section { max-width:100%; padding:12px; } .calendar-grid { gap:1px; } .cal-day { font-size:.7rem; } }
         @media (max-width:600px) {
@@ -252,7 +270,6 @@
 </head>
 <body>
 
-<!-- LOGIN -->
 <div class="login-screen" id="loginScreen">
     <div class="login-box">
         <h2>🌿 Spring Gardens Draper</h2>
@@ -263,6 +280,12 @@
             <label for="loginPassword">Password</label>
             <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
             <button class="login-btn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Sign in</button>
+            
+            <!-- PASSKEY LOGIN BUTTON -->
+            <button class="login-btn" id="passkeyLoginBtn" style="margin-top:8px; background:#2a6b55;">
+                <i class="fas fa-fingerprint"></i> Login with Face ID / Touch ID
+            </button>
+
             <div class="login-hint"><a href="#" id="forgotBtn" style="color:#1e4a3b;font-weight:600;">Forgot password?</a></div>
         </div>
         <div id="resetForm" style="display:none;">
@@ -277,7 +300,6 @@
     </div>
 </div>
 
-<!-- MAIN -->
 <div class="app-container" id="appContainer" style="display:none;">
     <div class="top-bar">
         <div class="brand">
@@ -288,13 +310,22 @@
             <i class="fas fa-user-circle"></i>
             <span class="user-name" id="userNameDisplay">—</span>
             <span id="userRoleDisplay" style="font-size:.7rem;color:#6b7f78;text-transform:uppercase;letter-spacing:.5px;">—</span>
+            
+            <!-- COMPACT NOTIF SETTINGS BUTTON -->
+            <button class="notif-settings-btn" id="notifSettingsBtn" title="Notification Settings">
+                <i class="fas fa-cog"></i>
+            </button>
+            
             <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
         </div>
     </div>
 
     <div class="notif-bar" id="notifBar">
         <div><i class="fas fa-bell"></i> <span id="notifText">Welcome! Notifications will appear here.</span></div>
-        <button class="ping-btn" id="manualNotifyBtn"><i class="fas fa-paper-plane"></i> Send notification</button>
+        <div class="notif-actions">
+            <button class="ping-btn" id="manualNotifyBtn"><i class="fas fa-bell"></i> Email team</button>
+            <button class="ping-btn" id="manualSmsBtn"><i class="fas fa-sms"></i> Text team</button>
+        </div>
     </div>
 
     <div class="today-card hidden" id="todayCard">
@@ -406,19 +437,18 @@
             </div>
         </div>
 
-        <div class="panel-card">
+        <div class="panel-card" style="grid-column:1 / -1;">
             <div class="panel-header">
-                <h3><i class="fas fa-users-cog"></i> Employee roles</h3>
+                <h3><i class="fas fa-users-cog"></i> Employee roles &amp; contact</h3>
             </div>
             <p style="font-size:0.8rem; color:#5b746a; margin-bottom:10px;">
-                Toggle FOH / BOH for each employee. Changes apply immediately.
+                Left column: toggle FOH/BOH. Right: name, job, and phone number for SMS.
             </p>
             <div id="employeeRolesList"></div>
         </div>
     </div>
 </div>
 
-<!-- POPUPS -->
 <div class="popup-overlay" id="popupOverlay"></div>
 
 <div class="shift-editor-popup" id="shiftEditorPopup">
@@ -485,13 +515,50 @@
     </div>
 </div>
 
+<div class="broadcast-popup" id="broadcastPopup">
+    <h3><i class="fas fa-bullhorn"></i> <span id="broadcastTitle">Send message</span></h3>
+    <div class="broadcast-channels">
+        <label><input type="checkbox" id="broadcastEmailChk" checked> <i class="fas fa-envelope"></i> Email</label>
+        <label><input type="checkbox" id="broadcastSmsChk"> <i class="fas fa-sms"></i> Text message</label>
+    </div>
+    <label>Subject (email only)</label>
+    <input type="text" id="broadcastSubject" placeholder="Message from management">
+    <label>Message</label>
+    <textarea id="broadcastMessage" rows="4" placeholder="Type your message to the team..."></textarea>
+    <div class="popup-actions">
+        <button class="btn-small btn-outline" id="cancelBroadcastBtn">Cancel</button>
+        <button class="btn-small" id="sendBroadcastBtn"><i class="fas fa-paper-plane"></i> Send</button>
+    </div>
+</div>
+
+<!-- NOTIFICATION SETTINGS POPUP -->
+<div class="notif-settings-popup" id="notifSettingsPopup">
+    <h3><i class="fas fa-cog"></i> Notification Settings</h3>
+    <p style="font-size:0.8rem; color:#5b746a; margin-bottom:12px;">Choose how you want to receive alerts. You must pick at least one.</p>
+    <div class="notif-prefs-channels">
+        <label><input type="checkbox" id="prefEmailChk"> <i class="fas fa-envelope"></i> Email</label>
+        <label><input type="checkbox" id="prefSmsChk"> <i class="fas fa-sms"></i> Text message</label>
+    </div>
+    <div class="popup-actions">
+        <button class="btn-small btn-outline" id="cancelNotifSettingsBtn">Cancel</button>
+        <button class="btn-small" id="saveNotifSettingsBtn">Save Preferences</button>
+    </div>
+</div>
+
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
 // ====== SUPABASE ======
 const SUPABASE_URL = 'https://tgkwfhlcaqymdryvhyhn.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_10p-M7cbSE1GFNg2-WziKg_6_Us-mtU';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ENABLE PASSKEY EXPERIMENTAL FLAG
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {
+        experimental: { passkey: true }
+    }
+});
+
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -500,6 +567,19 @@ const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); retu
 const mondayOf = d => addDays(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -((d.getDay()+6)%7));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+const POSITION_GROUP = {
+    'Server': 'foh',
+    'Host':   'foh',
+    'Chef':   'boh',
+    'Line Cook': 'boh'
+};
+function groupForPosition(pos) {
+    const p = String(pos || '').toLowerCase();
+    if (p === 'server' || p === 'host') return 'foh';
+    if (p === 'chef' || p === 'line cook' || p === 'cook') return 'boh';
+    return 'foh';
+}
+
 let currentUser = null, employees = [], calendarEvents = [], timeoffRequests = [], todayShift = null;
 let needPw = /type=(invite|recovery)/.test(location.hash);
 const now0 = new Date();
@@ -507,9 +587,8 @@ const today = new Date(now0.getFullYear(), now0.getMonth(), now0.getDate());
 let currentYear = today.getFullYear(), currentMonth = today.getMonth();
 let weekStartDate = mondayOf(today);
 const pendingWeeks = new Map();
-let editingEmpId = null, editingDayIdx = null, editingShiftRowId = null;
+let editingEmpId = null, editingDayIdx = null, editingShiftRowId = null, editingGroupKey = 'foh';
 
-// ---------- helpers ----------
 function weekKey(date) { return `${date.getFullYear()}-${date.getMonth()+1}-${date.getDate()}`; }
 function formatDateShort(d) {
     const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -531,7 +610,6 @@ function getDayDateFromWeek(i) { return addDays(weekStartDate, i); }
 function isManagerOrAssistant() { return currentUser && (currentUser.role === 'manager' || currentUser.role === 'assistant'); }
 const loginMsg = t => { $('loginMsg').innerText = t || ''; };
 
-/* NEW: 30-min lunch deduction for shifts over 6 raw hours */
 function calcHours(start, end) {
     if (!start || !end) return { raw:0, hours:0, lunch:false };
     const [sh, sm] = start.split(':').map(Number);
@@ -541,31 +619,34 @@ function calcHours(start, end) {
     const lunch = raw > 6;
     return { raw: Math.round(raw*100)/100, hours: Math.round((raw - (lunch ? 0.5 : 0))*10)/10, lunch };
 }
-
 function timeoffOccursOn(req, date) {
     const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
     return d >= req.start && d <= req.end;
 }
 
-// ---------- api ----------
 async function api(body) {
     try {
         const { data, error } = await sb.functions.invoke('api', { body });
-        if (error || data?.error) { showToast('Email/server error: ' + (data?.error || error.message), 'denied'); return null; }
+        if (error || data?.error) { showToast('Server error: ' + (data?.error || error.message), 'denied'); return null; }
         return data;
     } catch (e) { return null; }
 }
-function notifyUpdate(msg, subject) {
-    $('notifText').innerText = msg;
-    showToast(msg);
-    if (isManagerOrAssistant()) api({ action: 'notify', subject: subject || 'Spring Gardens update', message: msg });
+
+async function broadcastNotify({ email, sms, subject, message }) {
+    if (email) await api({ action: 'notify', subject: subject || 'Spring Gardens update', message });
+    if (sms) await api({ action: 'sms', to: 'team', message });
+    if (isManagerOrAssistant()) {
+        $('notifText').innerText = message;
+        showToast('Sent' + (email ? ' via email' : '') + (sms ? (email ? ' and SMS' : ' via SMS') : ''));
+    }
 }
 
-// ---------- auth ----------
+// ---------- AUTH ----------
 sb.auth.onAuthStateChange((ev, session) => {
     if (ev === 'PASSWORD_RECOVERY') needPw = true;
     setTimeout(() => route(session), 0);
 });
+
 async function route(session) {
     if (!session) {
         currentUser = null;
@@ -573,6 +654,7 @@ async function route(session) {
         $('loginScreen').classList.remove('hidden');
         $('loginForm').style.display = 'block';
         $('resetForm').style.display = 'none';
+        $('passkeyLoginBtn').style.display = 'inline-flex'; // Show on login
         return;
     }
     if (needPw) {
@@ -582,9 +664,13 @@ async function route(session) {
         return;
     }
     if (currentUser && currentUser.id === session.user.id) return;
-    const { data: p } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
-    if (!p) { loginMsg('No staff profile found for this account. Ask your manager.'); await sb.auth.signOut(); return; }
-    currentUser = { id: p.id, name: p.name, email: p.email, role: p.role };
+    const { data: p, error } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+    if (error || !p) { loginMsg('No staff profile found for this account. Ask your manager.'); await sb.auth.signOut(); return; }
+    
+    // Default notification prefs
+    const prefs = p.notification_prefs || { email: true, sms: false };
+    
+    currentUser = { id: p.id, name: p.name, email: p.email, role: p.role, phone: p.phone, notifPrefs: prefs };
     loginMsg('');
     $('loginScreen').classList.add('hidden');
     $('appContainer').style.display = 'block';
@@ -592,12 +678,26 @@ async function route(session) {
     $('userRoleDisplay').innerText = p.role === 'manager' ? 'Manager' : p.role === 'assistant' ? 'Assistant Manager' : 'Employee';
     initApp();
 }
+
 $('loginBtn').addEventListener('click', async () => {
     loginMsg('');
     const { error } = await sb.auth.signInWithPassword({ email: $('loginEmail').value.trim(), password: $('loginPassword').value });
     if (error) loginMsg('Incorrect email or password.');
 });
+
 $('loginPassword').addEventListener('keypress', e => { if (e.key === 'Enter') $('loginBtn').click(); });
+
+// PASSKEY LOGIN HANDLER
+$('passkeyLoginBtn').addEventListener('click', async () => {
+    loginMsg('');
+    try {
+        const { error } = await sb.auth.signInWithPasskey();
+        if (error) loginMsg('Face ID login failed: ' + error.message);
+    } catch (err) {
+        loginMsg('Passkey error: ' + err.message);
+    }
+});
+
 $('forgotBtn').addEventListener('click', async e => {
     e.preventDefault();
     const email = $('loginEmail').value.trim();
@@ -605,6 +705,7 @@ $('forgotBtn').addEventListener('click', async e => {
     const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
     loginMsg(error ? error.message : 'If that email has an account, a reset link is on its way.');
 });
+
 $('savePwBtn').addEventListener('click', async () => {
     const a = $('newPw').value, b = $('newPw2').value;
     if (a.length < 8) return loginMsg('Password must be at least 8 characters.');
@@ -614,15 +715,17 @@ $('savePwBtn').addEventListener('click', async () => {
     needPw = false; history.replaceState(null, '', location.pathname); loginMsg('');
     const { data } = await sb.auth.getSession(); route(data.session);
 });
+
 $('logoutBtn').addEventListener('click', () => sb.auth.signOut());
 
-// ---------- load data ----------
+// ---------- DATA LOADING ----------
 async function loadEmployees() {
-    const { data } = await sb.from('profiles').select('*').eq('active', true).order('name');
+    const { data, error } = await sb.from('profiles').select('*').eq('active', true).order('name');
+    if (error) { showToast('Could not load employees: ' + error.message, 'denied'); return; }
     employees = (data || []).map(p => {
         const types = Array.isArray(p.types) && p.types.length ? p.types : (p.type ? [p.type] : []);
         return {
-            id: p.id, name: p.name, email: p.email,
+            id: p.id, name: p.name, email: p.email, phone: p.phone || '',
             roles: [String(p.job || '').toLowerCase()].filter(Boolean),
             job: p.job, type: p.type, types,
             shifts: Array.from({ length: 7 }, () => [])
@@ -669,7 +772,7 @@ async function loadTimeoff() {
     }));
 }
 
-// ---------- role UI ----------
+// ---------- ROLE UI ----------
 function applyRoleUI() {
     const m = isManagerOrAssistant();
     $('managerTools').style.display = m ? 'flex' : 'none';
@@ -683,7 +786,7 @@ function applyRoleUI() {
     renderEmployeeRolesPanel();
 }
 
-// ---------- calendar ----------
+// ---------- CALENDAR ----------
 function eventOccursOn(event, date) {
     const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
     const o = new Date(event.originDate.getFullYear(), event.originDate.getMonth(), event.originDate.getDate());
@@ -696,7 +799,6 @@ function eventOccursOn(event, date) {
     return false;
 }
 function getEventsForDate(date) { return calendarEvents.filter(ev => eventOccursOn(ev, date)); }
-
 function getTimeoffStatusForDate(date) {
     const hits = timeoffRequests.filter(r => timeoffOccursOn(r, date));
     if (!hits.length) return null;
@@ -764,7 +866,7 @@ function adjustCalendarFontSizes() {
 let calResizeTimer = null;
 window.addEventListener('resize', () => { clearTimeout(calResizeTimer); calResizeTimer = setTimeout(adjustCalendarFontSizes, 120); });
 
-// ---------- event editor ----------
+// ---------- EVENT EDITOR ----------
 function openEventEditor(dateObj) {
     if (!isManagerOrAssistant()) return showToast('Only managers can add calendar events');
     const d = dateObj || new Date(currentYear, currentMonth, 15);
@@ -787,7 +889,7 @@ $('existingEvents').addEventListener('click', async e => {
     const { error } = await sb.from('events').delete().eq('id', ev.id);
     if (error) return showToast('Could not delete: ' + error.message, 'denied');
     await loadEvents(); closeEventEditor(); renderCalendar();
-    notifyUpdate(`🗑️ Calendar event "${ev.title}" was removed`, 'Calendar event removed');
+    broadcastNotify({ email: true, sms: false, subject: 'Calendar event removed', message: `🗑️ Calendar event "${ev.title}" was removed` });
 });
 async function saveEvent() {
     const title = $('eventTitleInput').value.trim();
@@ -798,10 +900,10 @@ async function saveEvent() {
     const { error } = await sb.from('events').insert({ title, event_date: dateVal, repeat });
     if (error) return showToast('Could not save: ' + error.message, 'denied');
     closeEventEditor(); await loadEvents(); renderCalendar();
-    notifyUpdate(`📅 Calendar event "${title}" added${repeat !== 'none' ? ` (repeats ${repeat})` : ''} on ${formatDateShort(parseYmd(dateVal))}`, 'New calendar event');
+    broadcastNotify({ email: true, sms: false, subject: 'New calendar event', message: `📅 Calendar event "${title}" added${repeat !== 'none' ? ` (repeats ${repeat})` : ''} on ${formatDateShort(parseYmd(dateVal))}` });
 }
 
-// ---------- schedule ----------
+// ---------- SCHEDULE ----------
 function getEffectiveShifts(emp, dayIdx) {
     const key = weekKey(weekStartDate);
     if (pendingWeeks.has(key)) {
@@ -810,12 +912,8 @@ function getEffectiveShifts(emp, dayIdx) {
     }
     return emp.shifts[dayIdx] || [];
 }
-function getEffectiveShift(emp, dayIdx) {
-    const arr = getEffectiveShifts(emp, dayIdx);
-    return arr.length ? arr[0] : null;
-}
 
-function renderGroupTable(tbody, group) {
+function renderGroupTable(tbody, group, groupKey) {
     tbody.innerHTML = '';
     const isMgr = isManagerOrAssistant(), key = weekKey(weekStartDate), hasPending = pendingWeeks.has(key);
     group.forEach(emp => {
@@ -832,12 +930,15 @@ function renderGroupTable(tbody, group) {
             td.className = 'shift-cell';
             td.dataset.empId = emp.id;
             td.dataset.dayIdx = d;
-            const shifts = getEffectiveShifts(emp, d);
+            const allShifts = getEffectiveShifts(emp, d);
             const origShifts = emp.shifts[d] || [];
+            const visible = allShifts
+                .map((s, idx) => ({ s, idx }))
+                .filter(x => groupForPosition(x.s.position) === groupKey);
             const stack = document.createElement('div');
             stack.className = 'shift-stack';
-            if (shifts.length) {
-                shifts.forEach((shift, idx) => {
+            if (visible.length) {
+                visible.forEach(({ s: shift, idx }) => {
                     const block = document.createElement('div');
                     const orig = origShifts[idx];
                     const isPending = hasPending && JSON.stringify(shift) !== JSON.stringify(orig);
@@ -848,7 +949,7 @@ function renderGroupTable(tbody, group) {
                     block.draggable = isMgr;
                     const lunchIcon = shift.lunch ? `<i class="fas fa-utensils lunch-icon" title="30-min lunch deducted"></i>` : '';
                     block.innerHTML = `${lunchIcon}<span class="time">${formatTime(shift.start)} – ${formatTime(shift.end)}</span><span class="position">${esc(shift.position)}</span><span class="hours">${shift.hours} hrs${shift.lunch ? ' (lunch −0.5)' : ''}</span>`;
-                    block.addEventListener('click', e => { e.stopPropagation(); if (!isMgr) return showToast('Only managers can edit shifts'); openShiftEditor(emp.id, d, idx); });
+                    block.addEventListener('click', e => { e.stopPropagation(); if (!isMgr) return showToast('Only managers can edit shifts'); openShiftEditor(emp.id, d, idx, groupKey); });
                     if (isMgr) attachDragHandlers(block);
                     stack.appendChild(block);
                 });
@@ -858,7 +959,7 @@ function renderGroupTable(tbody, group) {
                 block.innerText = '—';
                 block.dataset.empId = emp.id;
                 block.dataset.dayIdx = d;
-                block.addEventListener('click', e => { e.stopPropagation(); if (!isMgr) return showToast('Only managers can add shifts'); openShiftEditor(emp.id, d, null); });
+                block.addEventListener('click', e => { e.stopPropagation(); if (!isMgr) return showToast('Only managers can add shifts'); openShiftEditor(emp.id, d, null, groupKey); });
                 stack.appendChild(block);
             }
             if (isMgr) attachDropTarget(td);
@@ -869,7 +970,6 @@ function renderGroupTable(tbody, group) {
     });
 }
 
-// drag & drop
 let dragPayload = null;
 function attachDragHandlers(block) {
     block.addEventListener('dragstart', e => {
@@ -963,9 +1063,7 @@ function renderTotalsRow(group, rowId, groupKey) {
     group.forEach(emp => {
         for (let d = 0; d < 7; d++) {
             getEffectiveShifts(emp, d).forEach(s => {
-                // Only count shifts that belong in THIS table
                 if (groupForPosition(s.position) !== groupKey) return;
-                // Dedupe in case a dual-role person somehow has the same shift object twice
                 const k = emp.id + ':' + d + ':' + (s.id || (s.start + '|' + s.end + '|' + s.position));
                 if (seen.has(k)) return;
                 seen.add(k);
@@ -975,9 +1073,6 @@ function renderTotalsRow(group, rowId, groupKey) {
     });
     const cells = row.querySelectorAll('td');
     for (let d = 0; d < 7; d++) cells[d + 1].innerText = `${Math.round(tot[d] * 10) / 10}h`;
-}
-    const cells = row.querySelectorAll('td');
-    for (let d = 0; d < 7; d++) cells[d + 1].innerText = `${Math.round(tot[d]*10)/10}h`;
 }
 
 function renderSchedule() {
@@ -989,8 +1084,8 @@ function renderSchedule() {
     for (let i = 0; i < 7; i++) { const d = getDayDateFromWeek(i), l = `${dn[i]} ${d.getMonth()+1}/${d.getDate()}`; fohThs[i+1].innerText = l; bohThs[i+1].innerText = l; }
     const foh = employees.filter(e => (e.types || []).includes('foh'));
     const boh = employees.filter(e => (e.types || []).includes('boh'));
-    renderGroupTable($('fohShiftsTableBody'), foh);
-    renderGroupTable($('bohShiftsTableBody'), boh);
+    renderGroupTable($('fohShiftsTableBody'), foh, 'foh');
+    renderGroupTable($('bohShiftsTableBody'), boh, 'boh');
     renderTotalsRow(foh, 'fohTotalsRow', 'foh');
     renderTotalsRow(boh, 'bohTotalsRow', 'boh');
     $('draftBanner').classList.toggle('hidden', !(isManagerOrAssistant() && pendingWeeks.has(weekKey(weekStartDate))));
@@ -1007,14 +1102,14 @@ function updateTodayCard() {
             `<div class="shift-time">${formatTime(s.start)} – ${formatTime(s.end)}</div><div class="shift-position">${esc(s.position)} · ${s.hours} hrs${s.lunch ? ' (lunch −0.5)' : ''}</div>`
         ).join('<hr style="border:none;border-top:1px solid rgba(255,255,255,.25);margin:6px 0;">');
     } else {
-        $('todayShiftInfo').innerHTML = '<div class="no-shift">No shift today!</div>';
+        $('todayShiftInfo').innerHTML = '<div class="no-shift">No shift today 🎉</div>';
     }
 }
 
-// ---------- shift editor ----------
-function openShiftEditor(empId, dayIdx, shiftIdx) {
+// ---------- SHIFT EDITOR ----------
+function openShiftEditor(empId, dayIdx, shiftIdx, groupKey) {
     if (!isManagerOrAssistant()) return showToast('Only managers can edit shifts');
-    editingEmpId = empId; editingDayIdx = dayIdx; editingShiftRowId = shiftIdx;
+    editingEmpId = empId; editingDayIdx = dayIdx; editingShiftRowId = shiftIdx; editingGroupKey = groupKey || 'foh';
     const emp = employees.find(e => e.id === empId);
     const shifts = getEffectiveShifts(emp, dayIdx);
     const shift = shiftIdx !== null && shiftIdx !== undefined ? shifts[shiftIdx] : null;
@@ -1024,7 +1119,7 @@ function openShiftEditor(empId, dayIdx, shiftIdx) {
         listEl.innerHTML = `<h4>Shifts on this day (${shifts.length})</h4>` +
             shifts.map((s, i) => `<div class="shift-list-item"><span>${formatTime(s.start)}–${formatTime(s.end)} · ${esc(s.position)} · ${s.hours}h${s.lunch?' 🍽':''}</span>${i !== shiftIdx ? `<button data-edit-idx="${i}">Edit</button>` : '<em style="color:#7c9188;font-size:.65rem;">editing</em>'}</div>`).join('');
         listEl.querySelectorAll('[data-edit-idx]').forEach(b => {
-            b.addEventListener('click', () => openShiftEditor(empId, dayIdx, +b.dataset.editIdx));
+            b.addEventListener('click', () => openShiftEditor(empId, dayIdx, +b.dataset.editIdx, groupKey));
         });
     } else {
         listEl.style.display = 'none';
@@ -1040,7 +1135,8 @@ function openShiftEditor(empId, dayIdx, shiftIdx) {
         $('shiftEditorTitle').innerText = 'Add shift (pending)';
         $('shiftStart').value = '09:00';
         $('shiftEnd').value = '17:00';
-        $('shiftPosition').value = emp.roles.includes('server') ? 'Server' : emp.roles.includes('chef') ? 'Chef' : 'Line Cook';
+        if (editingGroupKey === 'boh') $('shiftPosition').value = 'Line Cook';
+        else $('shiftPosition').value = 'Server';
         $('deleteShiftBtn').style.display = 'none';
     }
     $('popupOverlay').classList.add('active');
@@ -1082,7 +1178,7 @@ function deleteShift() {
 }
 $('addAnotherShiftBtn').addEventListener('click', () => {
     if (!editingEmpId || editingDayIdx === null) return;
-    openShiftEditor(editingEmpId, editingDayIdx, null);
+    openShiftEditor(editingEmpId, editingDayIdx, null, editingGroupKey);
 });
 
 async function approveAllChanges() {
@@ -1108,7 +1204,7 @@ async function approveAllChanges() {
     pendingWeeks.delete(key);
     await loadWeekShifts();
     renderSchedule();
-    notifyUpdate(`The schedule for the week of ${formatDateShort(weekStartDate)} was updated. Log in to see your shifts.`, 'Schedule updated');
+    broadcastNotify({ email: true, sms: false, subject: 'Schedule updated', message: `✅ The schedule for the week of ${formatDateShort(weekStartDate)} was updated. Log in to see your shifts.` });
 }
 function discardAllChanges() {
     if (!isManagerOrAssistant()) return;
@@ -1124,11 +1220,11 @@ async function copyToNextWeek() {
     weekStartDate = next;
     await loadWeekShifts();
     pendingWeeks.set(weekKey(next), { shifts });
-    renderSchedule(); showToast('Schedule copied to next week as pending. Approve to publish.');
+    renderSchedule(); showToast('📋 Schedule copied to next week as pending. Approve to publish.');
 }
 async function goWeek(n) { weekStartDate = addDays(weekStartDate, n); await loadWeekShifts(); renderSchedule(); }
 
-// ---------- time off ----------
+// ---------- TIME OFF ----------
 function openTimeoffPopup() {
     const s = ymd(addDays(today, 7));
     $('timeoffStartInput').value = s; $('timeoffEndInput').value = s; $('timeoffReasonInput').value = '';
@@ -1187,9 +1283,10 @@ window.decideTimeoff = async function (id, status) {
     const word = status === 'approved' ? 'APPROVED' : 'DENIED', range = `${formatDateShort(req.start)} – ${formatDateShort(req.end)}`;
     showToast(`${status === 'approved' ? '✅' : '❌'} Time-off ${status} for ${req.empName} (${range})`, status === 'approved' ? '' : 'denied');
     api({ action: 'notify', userId: req.empId, subject: `Your time-off request was ${status}`, message: `Your time-off request for ${range} has been ${word}.` });
+    api({ action: 'sms', userId: req.empId, message: `Your time-off request for ${range} has been ${word}.` });
 };
 
-// ---------- employee roles (FOH / BOH) ----------
+// ---------- EMPLOYEE ROLES (FOH / BOH) + PHONE ----------
 function renderEmployeeRolesPanel() {
     if (!isManagerOrAssistant()) return;
     const el = $('employeeRolesList');
@@ -1202,11 +1299,19 @@ function renderEmployeeRolesPanel() {
     el.innerHTML = list.map(emp => {
         const types = emp.types || [];
         return `<div class="role-row" data-emp="${emp.id}">
-            <span class="role-name">${esc(emp.name)}<br><span class="role-job">${esc(emp.job || '')}</span></span>
-            <label><input type="checkbox" data-type="foh" ${types.includes('foh') ? 'checked' : ''}> FOH</label>
-            <label><input type="checkbox" data-type="boh" ${types.includes('boh') ? 'checked' : ''}> BOH</label>
+            <div class="role-toggles">
+                <label><input type="checkbox" data-type="foh" ${types.includes('foh') ? 'checked' : ''}> FOH</label>
+                <label><input type="checkbox" data-type="boh" ${types.includes('boh') ? 'checked' : ''}> BOH</label>
+            </div>
+            <div class="role-person">
+                <span class="role-name">${esc(emp.name)}</span>
+                <span class="role-job">${esc(emp.job || '')}</span>
+                <input type="tel" class="role-phone-input" placeholder="+1 555 123 4567 (for SMS)" value="${esc(emp.phone || '')}">
+                <button class="role-phone-save" data-save-phone="${emp.id}">Save phone</button>
+            </div>
         </div>`;
     }).join('');
+
     el.querySelectorAll('.role-row').forEach(row => {
         row.querySelectorAll('input[type="checkbox"]').forEach(cb => {
             cb.addEventListener('change', async () => {
@@ -1232,9 +1337,22 @@ function renderEmployeeRolesPanel() {
             });
         });
     });
+
+    el.querySelectorAll('[data-save-phone]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const empId = btn.dataset.savePhone;
+            const input = btn.parentElement.querySelector('.role-phone-input');
+            const phone = input.value.trim();
+            const { error } = await sb.from('profiles').update({ phone: phone || null }).eq('id', empId);
+            if (error) return showToast('Could not save phone: ' + error.message, 'denied');
+            const emp = employees.find(e => e.id === empId);
+            if (emp) emp.phone = phone;
+            showToast('✅ Phone saved');
+        });
+    });
 }
 
-// ---------- invites ----------
+// ---------- INVITES ----------
 async function sendInvite() {
     if (!isManagerOrAssistant()) return;
     const email = $('inviteEmailInput').value.trim(), role = $('inviteRoleSelect').value;
@@ -1247,7 +1365,61 @@ async function sendInvite() {
 function copyInviteLink() { navigator.clipboard?.writeText($('inviteLinkText').innerText).catch(() => {}); showToast('📋 Invite link copied to clipboard'); }
 function copyGeneralLink() { navigator.clipboard?.writeText($('generalInviteLink').innerText).catch(() => {}); showToast('📋 Login link copied'); }
 
-// ---------- init ----------
+// ---------- BROADCAST (EMAIL + SMS) ----------
+function openBroadcastPopup(prefill) {
+    if (!isManagerOrAssistant()) return showToast('Only managers can send messages');
+    $('broadcastTitle').innerText = prefill?.title || 'Send message';
+    $('broadcastEmailChk').checked = prefill?.email !== false;
+    $('broadcastSmsChk').checked = !!prefill?.sms;
+    $('broadcastSubject').value = prefill?.subject || 'Message from management';
+    $('broadcastMessage').value = prefill?.message || '';
+    $('popupOverlay').classList.add('active');
+    $('broadcastPopup').classList.add('active');
+    setTimeout(() => $('broadcastMessage').focus(), 50);
+}
+function closeBroadcastPopup() {
+    $('popupOverlay').classList.remove('active');
+    $('broadcastPopup').classList.remove('active');
+}
+async function sendBroadcast() {
+    const email = $('broadcastEmailChk').checked;
+    const sms = $('broadcastSmsChk').checked;
+    const subject = $('broadcastSubject').value.trim();
+    const message = $('broadcastMessage').value.trim();
+    if (!email && !sms) return showToast('Pick at least one channel (email or text)', 'denied');
+    if (!message) return showToast('Please type a message', 'denied');
+    closeBroadcastPopup();
+    await broadcastNotify({ email, sms, subject, message });
+}
+
+// ---------- NOTIFICATION SETTINGS (INDIVIDUAL) ----------
+function openNotifSettings() {
+    if (!currentUser) return;
+    const prefs = currentUser.notifPrefs || { email: true, sms: false };
+    $('prefEmailChk').checked = prefs.email;
+    $('prefSmsChk').checked = prefs.sms;
+    $('popupOverlay').classList.add('active');
+    $('notifSettingsPopup').classList.add('active');
+}
+function closeNotifSettings() {
+    $('popupOverlay').classList.remove('active');
+    $('notifSettingsPopup').classList.remove('active');
+}
+async function saveNotifSettings() {
+    const email = $('prefEmailChk').checked;
+    const sms = $('prefSmsChk').checked;
+    if (!email && !sms) return showToast('You must pick at least one channel (Email or Text)', 'denied');
+    
+    const prefs = { email, sms };
+    const { error } = await sb.from('profiles').update({ notification_prefs: prefs }).eq('id', currentUser.id);
+    if (error) return showToast('Could not save preferences: ' + error.message, 'denied');
+    
+    currentUser.notifPrefs = prefs;
+    closeNotifSettings();
+    showToast('✅ Notification preferences saved');
+}
+
+// ---------- INIT ----------
 async function initApp() {
     $('generalInviteLink').innerText = location.origin + location.pathname;
     await loadEmployees();
@@ -1260,12 +1432,17 @@ async function initApp() {
     applyRoleUI(); renderCalendar(); renderSchedule();
 }
 
-// ---------- listeners ----------
-$('manualNotifyBtn').addEventListener('click', () => {
-    if (!isManagerOrAssistant()) return showToast('Only managers can send notifications');
-    const m = prompt('Message to email to all staff:');
-    if (m && m.trim()) notifyUpdate(m.trim(), 'Message from management');
-});
+// ---------- LISTENERS ----------
+$('manualNotifyBtn').addEventListener('click', () => openBroadcastPopup({ title: 'Email team', email: true, sms: false }));
+$('manualSmsBtn').addEventListener('click', () => openBroadcastPopup({ title: 'Text team', email: false, sms: true }));
+$('cancelBroadcastBtn').addEventListener('click', closeBroadcastPopup);
+$('sendBroadcastBtn').addEventListener('click', sendBroadcast);
+
+// NOTIF SETTINGS LISTENERS
+$('notifSettingsBtn').addEventListener('click', openNotifSettings);
+$('cancelNotifSettingsBtn').addEventListener('click', closeNotifSettings);
+$('saveNotifSettingsBtn').addEventListener('click', saveNotifSettings);
+
 $('prevMonthBtn').addEventListener('click', () => { if (currentMonth === 0) { currentMonth = 11; currentYear--; } else currentMonth--; renderCalendar(); });
 $('nextMonthBtn').addEventListener('click', () => { if (currentMonth === 11) { currentMonth = 0; currentYear++; } else currentMonth++; renderCalendar(); });
 $('prevWeekBtn').addEventListener('click', () => goWeek(-7));
@@ -1285,7 +1462,7 @@ $('saveEventBtn').addEventListener('click', saveEvent);
 $('sendInviteBtn').addEventListener('click', sendInvite);
 $('copyInviteLinkBtn').addEventListener('click', copyInviteLink);
 $('copyGeneralLinkBtn').addEventListener('click', copyGeneralLink);
-$('popupOverlay').addEventListener('click', () => { closeShiftEditor(); closeEventEditor(); closeTimeoffPopup(); });
+$('popupOverlay').addEventListener('click', () => { closeShiftEditor(); closeEventEditor(); closeTimeoffPopup(); closeBroadcastPopup(); closeNotifSettings(); });
 </script>
 </body>
 </html>
