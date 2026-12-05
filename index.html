@@ -956,20 +956,26 @@ function moveShift(srcEmpId, srcDay, srcIdx, dstEmpId, dstDay) {
     showToast('Shift moved (pending) — approve to publish');
 }
 
-function renderTotalsRow(group, rowId) {
+function renderTotalsRow(group, rowId, groupKey) {
     const row = $(rowId); if (!row) return;
     const tot = Array(7).fill(0);
     const seen = new Set();
     group.forEach(emp => {
         for (let d = 0; d < 7; d++) {
             getEffectiveShifts(emp, d).forEach(s => {
-                const k = emp.id + ':' + d + ':' + (s.id || (s.start + s.end + s.position));
+                // Only count shifts that belong in THIS table
+                if (groupForPosition(s.position) !== groupKey) return;
+                // Dedupe in case a dual-role person somehow has the same shift object twice
+                const k = emp.id + ':' + d + ':' + (s.id || (s.start + '|' + s.end + '|' + s.position));
                 if (seen.has(k)) return;
                 seen.add(k);
                 tot[d] += s.hours;
             });
         }
     });
+    const cells = row.querySelectorAll('td');
+    for (let d = 0; d < 7; d++) cells[d + 1].innerText = `${Math.round(tot[d] * 10) / 10}h`;
+}
     const cells = row.querySelectorAll('td');
     for (let d = 0; d < 7; d++) cells[d + 1].innerText = `${Math.round(tot[d]*10)/10}h`;
 }
@@ -985,8 +991,8 @@ function renderSchedule() {
     const boh = employees.filter(e => (e.types || []).includes('boh'));
     renderGroupTable($('fohShiftsTableBody'), foh);
     renderGroupTable($('bohShiftsTableBody'), boh);
-    renderTotalsRow(foh, 'fohTotalsRow');
-    renderTotalsRow(boh, 'bohTotalsRow');
+    renderTotalsRow(foh, 'fohTotalsRow', 'foh');
+    renderTotalsRow(boh, 'bohTotalsRow', 'boh');
     $('draftBanner').classList.toggle('hidden', !(isManagerOrAssistant() && pendingWeeks.has(weekKey(weekStartDate))));
     updateTodayCard();
 }
@@ -1001,7 +1007,7 @@ function updateTodayCard() {
             `<div class="shift-time">${formatTime(s.start)} – ${formatTime(s.end)}</div><div class="shift-position">${esc(s.position)} · ${s.hours} hrs${s.lunch ? ' (lunch −0.5)' : ''}</div>`
         ).join('<hr style="border:none;border-top:1px solid rgba(255,255,255,.25);margin:6px 0;">');
     } else {
-        $('todayShiftInfo').innerHTML = '<div class="no-shift">No shift today 🎉</div>';
+        $('todayShiftInfo').innerHTML = '<div class="no-shift">No shift today!</div>';
     }
 }
 
@@ -1102,7 +1108,7 @@ async function approveAllChanges() {
     pendingWeeks.delete(key);
     await loadWeekShifts();
     renderSchedule();
-    notifyUpdate(`✅ The schedule for the week of ${formatDateShort(weekStartDate)} was updated. Log in to see your shifts.`, 'Schedule updated');
+    notifyUpdate(`The schedule for the week of ${formatDateShort(weekStartDate)} was updated. Log in to see your shifts.`, 'Schedule updated');
 }
 function discardAllChanges() {
     if (!isManagerOrAssistant()) return;
@@ -1118,7 +1124,7 @@ async function copyToNextWeek() {
     weekStartDate = next;
     await loadWeekShifts();
     pendingWeeks.set(weekKey(next), { shifts });
-    renderSchedule(); showToast('📋 Schedule copied to next week as pending. Approve to publish.');
+    renderSchedule(); showToast('Schedule copied to next week as pending. Approve to publish.');
 }
 async function goWeek(n) { weekStartDate = addDays(weekStartDate, n); await loadWeekShifts(); renderSchedule(); }
 
