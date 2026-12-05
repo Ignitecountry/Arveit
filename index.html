@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring Gardens Draper · Staff Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ============================================================ */
+        /* GLOBAL STYLES                                                */
+        /* ============================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #093116;
+            color: #1e2b2f;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .app-container {
+            max-width: 1440px;
+            width: 100%;
+            background: #c0e4d3;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px -10px rgba(30, 70, 50, 0.15);
+            overflow: hidden;
+            padding: 20px;
+            border: 1px solid #dde9e2;
+        }
+
+        /* ============================================================ */
+        /* LOGIN SCREEN                                                 */
+        /* ============================================================ */
+        .login-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2a6b55 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000;
+            padding: 16px;
+        }
+
+        .login-screen.hidden { display: none; }
+
+        .login-box {
+            background: white;
+            border-radius: 24px;
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.4);
+        }
+
+        .login-box h2 {
+            font-size: 1.4rem;
+            color: #1e4a3b;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .login-box p {
+            color: #6b7f78;
+            font-size: 0.85rem;
+            margin-bottom: 22px;
+        }
+
+        .login-box label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #4b6b5e;
+            margin-bottom: 4px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d0dfd7;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+            background: white;
+            color: #1e2b2f;
+        }
+
+        .login-box input:focus {
+            outline: 2px solid #a8c9b9;
+            border-color: transparent;
+        }
+
+        .login-box .login-btn {
+            width: 100%;
+            background: #1e4a3b;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+            margin-top: 6px;
+        }
+
+        .login-box .login-btn:hover { background: #143b2e; }
+
+        .login-box .login-hint {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #7c9188;
+            margin-top: 16px;
+            line-height: 1.6;
+        }
+
+        .login-box .login-hint strong { color: #1e4a3b; }
+
+        /* ============================================================ */
+        /* HEADER                                                       */
+        /* ============================================================ */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .brand h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #1e4a3b;
+        }
+
+        .brand span {
+            font-weight: 350;
+            color: #6b7f78;
+            font-size: 0.85rem;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #edf4f0;
+            padding: 6px 14px;
+            border-radius: 60px;
+            font-weight: 500;
+            border: 1px solid #cad9d2;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .user-badge i { color: #2a6b55; font-size: 1rem; }
+        .user-badge .user-name { font-weight: 600; color: #1e4a3b; }
+
+        .user-badge .logout-btn {
+            background: transparent;
+            border: 1px solid #bdd2c7;
+            border-radius: 30px;
+            padding: 3px 10px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #1e4a3b;
+            transition: 0.15s;
+        }
+
+        .user-badge .logout-btn:hover { background: #d9e8e1; }
+
+        /* ============================================================ */
+        /* NOTIFICATION BAR                                             */
+        /* ============================================================ */
+        .notif-bar {
+            background: #fcf9e8;
+            border-left: 4px solid #d4a74c;
+            padding: 10px 14px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #5e4e2e;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .notif-bar i { margin-right: 6px; color: #b3862d; }
+
+        .ping-btn {
+            background: transparent;
+            border: 1px solid #c9b27c;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            color: #5e4e2e;
+            transition: 0.15s;
+        }
+
+        .ping-btn:hover { background: #e7dfc6; }
+
+        /* ============================================================ */
+        /* EMPLOYEE "TODAY" CARD                                        */
+        /* ============================================================ */
+        .today-card {
+            background: linear-gradient(135deg, #1e4a3b 0%, #2a6b55 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 25px -5px rgba(30, 74, 59, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .today-card.hidden { display: none; }
+
+        .today-card .today-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .today-card .today-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+
+        .today-card .today-date {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .today-shift-info { text-align: right; }
+        .today-shift-info .shift-time { font-size: 1.1rem; font-weight: 700; }
+        .today-shift-info .shift-position { font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
+        .today-shift-info .no-shift { font-size: 0.95rem; opacity: 0.9; font-weight: 500; }
+
+        /* ============================================================ */
+        /* CALENDAR SECTION                                             */
+        /* ============================================================ */
+        .calendar-section {
+            background:  #195e49;
+            border-radius: 24px;
+            border: 1px solid #e0eae4;
+            padding: 22px 22px 18px;
+            box-shadow: 0 4px 12px rgba(0, 20, 10, 0.02);
+            margin-bottom: 24px;
+        }
+                .calendar-section {
+            max-width: 600px; /* Limit the width of the calendar */
+            margin: 0 auto; /* Center the calendar horizontally */
+            padding: 16px; /* Adjust padding for smaller screens */
+        }
+        
+        .calendar-grid {
+            gap: 2px; /* Reduce the gap between cells */
+        }
+        
+        .cal-day {
+            aspect-ratio: 1 / 1; /* Keep cells square */
+            padding: 1px; /* Reduce padding inside cells */
+            font-size: 0.8rem; /* Adjust font size for smaller cells */
+        }        @media (max-width: 768px) {
+            .calendar-section {
+                max-width: 100%; /* Allow the calendar to use full width on small screens */
+                padding: 12px;
+            }
+        
+            .calendar-grid {
+                gap: 1px; /* Further reduce the gap */
+            }
+        
+            .cal-day {
+                font-size: 0.7rem; /* Smaller font size for smaller screens */
+            }
+        }
+
+        .calendar-section .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .calendar-section .section-header h2 {
+            font-size: 1.25rem;
+            font-weight: 550;
+            color: #49ba95;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .calendar-section .section-header h2 i {
+            color: #49ba95;
+            font-size: 1.2rem;
+        }
+
+        .calendar-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cal-nav-btn {
+            background: none;
+            border: 1px solid #d0dfd7;
+            border-radius: 10px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #1e4a3b;
+            transition: 0.15s;
+            font-size: 1rem;
+        }
+
+        .cal-nav-btn:hover { background: #edf6f1; }
+
+        #monthYearDisplay {
+            font-weight: 600;
+            font-size: 0.85rem;
+            min-width: 100px;
+            color: #49ba95;
+            text-align: center;
+        }
+
+        /* Calendar cells keep the same aspect ratio as before */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .cal-day-name {
+            text-align: center;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #7c9188;
+            padding: 4px 0;
+        }
+
+        .cal-day {
+            aspect-ratio: 1 / 1; /* same size as before */
+            background: #f8fbf9;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #1e3f34;
+            border: 1px solid transparent;
+            transition: 0.1s;
+            cursor: pointer;
+            position: relative;
+            padding: 2px;
+            overflow: hidden;
+            text-align: center;
+            /* font-size dynamically set via JS */
+        }
+
+        .cal-day:hover {
+            border-color: #bdd2c7;
+            background: #f0f7f3;
+        }
+
+        .cal-day.has-event {
+            background: #e6f0ea;
+            border-color: #a8c9b9;
+            font-weight: 600;
+        }
+
+        .cal-day .day-number {
+            line-height: 1;
+            font-weight: 600;
+        }
+
+        .cal-day .event-title {
+            color: #2a6b55;
+            text-align: center;
+            line-height: 1.1;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            margin-top: 1px;
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .cal-day.today { outline: 2px solid #d4a74c; outline-offset: 1px; }
+
+        .cal-day.empty-cell {
+            background: transparent;
+            border: none;
+            pointer-events: none;
+            cursor: default;
+        }
+
+        .cal-day.empty-cell:hover {
+            background: transparent;
+            border-color: transparent;
+        }
+
+        .calendar-section .calendar-hint {
+            margin-top: 10px;
+            font-size: 0.7rem;
+            color: #7c9188;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ============================================================ */
+        /* SCHEDULE SECTION                                             */
+        /* ============================================================ */
+        .schedule-section { margin-top: 4px; }
+
+        .schedule-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .schedule-header-bar h2 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #1e3f34;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .week-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f4f9f6;
+            padding: 4px 12px;
+            border-radius: 40px;
+            border: 1px solid #d0e2d9;
+        }
+
+        .week-nav button {
+            background: none;
+            border: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            color: #1e4a3b;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        .week-nav button:hover { background: #e2ede7; }
+
+        .week-label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #1e3f34;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .schedule-group { margin-bottom: 22px; }
+
+        .schedule-group-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 12px 12px 0 0;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+        }
+
+        .schedule-group-header.foh {
+            background: #e8f2ec;
+            color: #1e4a3b;
+            border: 1px solid #c9dfd4;
+            border-bottom: none;
+        }
+
+        .schedule-group-header.boh {
+            background: #f0ebe4;
+            color: #5a4a2e;
+            border: 1px solid #dfd2c0;
+            border-bottom: none;
+        }
+
+        .schedule-group-header i { font-size: 0.9rem; }
+
+        /* Wrapper for horizontal scroll on mobile */
+        .table-scroll-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .shifts-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+            background: white;
+            border-radius: 0 0 12px 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            table-layout: fixed;
+            min-width: 640px; /* ensures columns don't crush on mobile */
+        }
+
+        .shifts-table th {
+            background: #f0f6f2;
+            color: #1e4a3b;
+            font-weight: 600;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 10px 4px;
+            text-align: center;
+            border-bottom: 2px solid #d0e2d9;
+        }
+
+        .shifts-table th:first-child {
+            text-align: left;
+            padding-left: 12px;
+            width: 150px;
+        }
+
+        .shifts-table td {
+            padding: 6px 4px;
+            border-bottom: 1px solid #eef4f0;
+            vertical-align: top;
+            text-align: center;
+        }
+
+        .shifts-table td:first-child {
+            text-align: left;
+            padding-left: 12px;
+            font-weight: 500;
+            background: #fafcfb;
+            border-right: 1px solid #eef4f0;
+            vertical-align: middle;
+        }
+
+        .employee-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .employee-cell .name {
+            font-weight: 600;
+            color: #1e3f34;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .employee-cell .role-tag {
+            font-size: 0.65rem;
+            color: #6b7f78;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .employee-cell .week-total {
+            font-size: 0.68rem;
+            color: #2a6b55;
+            font-weight: 700;
+            background: #eef4f0;
+            padding: 2px 9px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 2px;
+            width: fit-content;
+        }
+
+        .employee-cell .week-total.ot {
+            background: #f8e0d0;
+            color: #a1411c;
+        }
+                /* Increase schedule text size for laptops */
+        @media (min-width: 1024px) and (max-width: 1440px) {
+            .schedule-header-bar h2 {
+                font-size: 1.3rem; /* Increase header font size */
+            }
+        
+            .week-label {
+                font-size: 0.9rem; /* Increase week label font size */
+            }
+        
+            .shifts-table {
+                font-size: 0.85rem; /* Increase table font size */
+            }
+        
+            .shifts-table th {
+                font-size: 0.75rem; /* Increase table header font size */
+            }
+        
+            .shifts-table td {
+                font-size: 0.85rem; /* Increase table cell font size */
+            }
+        
+            .employee-cell .name {
+                font-size: 0.9rem; /* Increase employee name font size */
+            }
+        
+            .employee-cell .role-tag {
+                font-size: 0.7rem; /* Increase role tag font size */
+            }
+        
+            .employee-cell .week-total {
+                font-size: 0.75rem; /* Increase week total font size */
+            }
+        
+            .shift-block .time {
+                font-size: 3rem; /* Increase shift time font size */
+            }
+        
+            .shift-block .position {
+                font-size: 0.75rem; /* Increase shift position font size */
+            }
+        
+            .shift-block .hours {
+                font-size: 0.75rem; /* Increase shift hours font size */
+            }
+        }
+
+        .overtime-badge {
+            background: #f8e0d0;
+            color: #a1411c;
+            font-size: 0.55rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 30px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            border: 1px solid #e0b8a0;
+        }
+
+        .shift-block {
+            background: #e8f2ec;
+            border-radius: 8px;
+            padding: 7px 6px;
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: #1e4a3b;
+            border: 1px solid #c9dfd4;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            text-align: left;
+            min-height: 52px;
+            justify-content: center;
+            position: relative;
+        }
+
+        .shift-block:hover {
+            background: #d4e8de;
+            border-color: #a8c9b9;
+        }
+
+        .shift-block.pending {
+            background: #fdf6e3;
+            border-color: #e0c88a;
+            border-style: dashed;
+        }
+
+        .shift-block.pending::after {
+            content: 'P';
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 0.5rem;
+            color: #b3862d;
+            font-weight: 700;
+        }
+
+        .shift-block .time { font-weight: 700; color: #143b2e; font-size: 0.75rem; line-height: 1.15; }
+        .shift-block .position { font-size: 0.65rem; color: #4b6b5e; text-transform: uppercase; letter-spacing: 0.25px; line-height: 1.15; }
+        .shift-block .hours { font-size: 0.65rem; color: #6b8f7e; line-height: 1.15; }
+
+        .shift-block.empty {
+            background: #f8fbf9;
+            border: 1px dashed #d0dfd7;
+            color: #a0b8ab;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.7rem;
+            cursor: default;
+            min-height: 52px;
+        }
+
+        .shift-block.empty:hover {
+            background: #f8fbf9;
+            border-color: #d0dfd7;
+        }
+
+        /* ============================================================ */
+        /* DAILY TOTALS ROW (STACKED FOH / BOH)                         */
+        /* ============================================================ */
+        /* .daily-totals-row {
+            background: #f4f9f6;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border: 1px solid #d0e2d9;
+        }
+
+        .daily-total-day {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 6px 0;
+            border-bottom: 1px dashed #d0e2d9;
+            flex-wrap: wrap;
+        }
+
+        .daily-total-day:last-child { border-bottom: none; }
+
+        .daily-total-day .day-label {
+            font-weight: 700;
+            color: #1e4a3b;
+            min-width: 42px;
+            font-size: 0.85rem;
+        }
+
+        .daily-total-day .hours-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+        }
+
+        .daily-total-day .hours-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+
+        .daily-total-day .hours-line .tag {
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 30px;
+            background: white;
+            font-size: 0.78rem;
+        }
+
+        .daily-total-day .hours-line.boh .tag { color: #5a4a2e; }
+        .daily-total-day .hours-line.foh .tag { color: #3b6b5a; }
+
+        .daily-total-day .hours-line .label {
+            color: #6b7f78;
+            font-size: 0.72rem;
+        } */
+
+        /* ============================================================ */
+        /* MANAGER TOOLS / BUTTONS                                      */
+        /* ============================================================ */
+        .manager-tools {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+            align-items: center;
+        }
+
+        .btn-small {
+            background: #1e4a3b;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 14px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .btn-small:hover { background: #143b2e; }
+        .btn-small:disabled { background: #b8ccc2; cursor: not-allowed; }
+
+        .btn-outline {
+            background: transparent;
+            color: #1e4a3b;
+            border: 1px solid #b8ccc2;
+        }
+
+        .btn-outline:hover { background: #eef4f0; }
+
+        .btn-danger { background: #b33a3a; }
+        .btn-danger:hover { background: #8a2e2e; }
+
+        .btn-copy { background: #2a6b55; }
+        .btn-copy:hover { background: #1e5442; }
+
+        .btn-approve { background: #d4a74c; color: #1e2b2f; }
+        .btn-approve:hover { background: #c4953a; }
+
+        .btn-invite { background: #3b7b64; }
+        .btn-invite:hover { background: #2a5f4a; }
+
+        .btn-timeoff { background: #195e49; }
+        .btn-timeoff:hover { background: #247c47; }
+
+        .draft-banner {
+            background: #fdf6e3;
+            border: 1px solid #e0c88a;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            color: #6b5523;
+        }
+
+        .draft-banner i { color: #b3862d; font-size: 1rem; }
+
+        .draft-banner .draft-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ============================================================ */
+        /* MANAGER PANELS                                               */
+        /* ============================================================ */
+        .manager-panel-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 22px;
+        }
+
+        .panel-card {
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1px solid #e0eae4;
+            padding: 16px;
+            box-shadow: 0 4px 12px rgba(0, 20, 10, 0.02);
+        }
+
+        .panel-card .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .panel-card .panel-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1e3f34;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .panel-card .panel-header h3 i { color: #3b7b64; }
+
+        .panel-card .panel-header .count-badge {
+            background: #e4f0ea;
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1e4a3b;
+        }
+
+        .request-item {
+            background: #f8fbf9;
+            border: 1px solid #e0eae4;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .request-item:last-child { margin-bottom: 0; }
+
+        .request-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .request-info .request-name { font-weight: 600; color: #1e3f34; font-size: 0.85rem; }
+        .request-info .request-detail { font-size: 0.75rem; color: #5b746a; }
+        .request-info .request-date { font-size: 0.7rem; color: #7c9188; }
+
+        .request-info .urgent-tag {
+            background: #f8e0d0;
+            color: #a1411c;
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 30px;
+            display: inline-block;
+            width: fit-content;
+            margin-top: 2px;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .request-actions .approve-btn {
+            background: #2a6b55;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .request-actions .approve-btn:hover { background: #1e5442; }
+
+        .request-actions .deny-btn {
+            background: transparent;
+            color: #a1411c;
+            border: 1px solid #e0b8a0;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .request-actions .deny-btn:hover { background: #f8e0d0; }
+
+        .empty-state {
+            text-align: center;
+            padding: 18px 10px;
+            color: #a0b8ab;
+            font-size: 0.8rem;
+        }
+
+        .empty-state i {
+            font-size: 1.5rem;
+            margin-bottom: 6px;
+            display: block;
+            color: #c9dfd4;
+        }
+
+        .invite-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .invite-row input {
+            flex: 1;
+            min-width: 140px;
+            padding: 8px 10px;
+            border: 1px solid #d0dfd7;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+
+        .invite-row select {
+            padding: 8px 10px;
+            border: 1px solid #d0dfd7;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            background: white;
+        }
+
+        .invite-link-box {
+            background: #f4f9f6;
+            border: 1px dashed #bdd2c7;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .invite-link-box .link-text {
+            color: #1e4a3b;
+            font-weight: 500;
+            word-break: break-all;
+            flex: 1;
+        }
+
+        .invite-link-box .copy-btn {
+            background: #1e4a3b;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .invite-link-box .copy-btn:hover { background: #143b2e; }
+
+        /* ============================================================ */
+        /* POPUPS                                                       */
+        /* ============================================================ */
+        .shift-editor-popup,
+        .event-editor-popup,
+        .timeoff-popup {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(0, 40, 20, 0.2);
+            padding: 20px;
+            border: 1px solid #d0e2d9;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            width: calc(100% - 32px);
+            max-width: 380px;
+            display: none;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .shift-editor-popup.active,
+        .event-editor-popup.active,
+        .timeoff-popup.active { display: block; }
+
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 20, 10, 0.3);
+            backdrop-filter: blur(3px);
+            z-index: 999;
+            display: none;
+        }
+
+        .popup-overlay.active { display: block; }
+
+        .shift-editor-popup h3,
+        .event-editor-popup h3,
+        .timeoff-popup h3 {
+            margin-bottom: 16px;
+            color: #1e4a3b;
+            font-size: 1.05rem;
+        }
+
+        .shift-editor-popup label,
+        .event-editor-popup label,
+        .timeoff-popup label {
+            display: block;
+            font-size: 0.8rem;
+            color: #4b6b5e;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .shift-editor-popup input,
+        .shift-editor-popup select,
+        .event-editor-popup input,
+        .event-editor-popup select,
+        .timeoff-popup input,
+        .timeoff-popup select,
+        .timeoff-popup textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d0dfd7;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+            background: white;
+            color: #1e2b2f;
+        }
+
+        .shift-editor-popup input:focus,
+        .shift-editor-popup select:focus,
+        .event-editor-popup input:focus,
+        .event-editor-popup select:focus,
+        .timeoff-popup input:focus,
+        .timeoff-popup select:focus,
+        .timeoff-popup textarea:focus {
+            outline: 2px solid #a8c9b9;
+            border-color: transparent;
+        }
+
+        .popup-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .repeat-options {
+            background: #f4f9f6;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #d0e2d9;
+        }
+
+        .repeat-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #1e4a3b;
+            margin-bottom: 6px;
+        }
+
+        .repeat-options select { margin-bottom: 0; }
+
+        .timeoff-warning {
+            background: #fcf3e0;
+            border: 1px solid #e0c88a;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.75rem;
+            color: #6b5523;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 6px;
+            align-items: flex-start;
+        }
+
+        .timeoff-warning i { color: #b3862d; margin-top: 2px; }
+
+        .employee-timeoff-bar {
+            background: #f4f9f6;
+            border: 1px solid #d0e2d9;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .employee-timeoff-bar .info { font-size: 0.8rem; color: #4b6b5e; }
+        .employee-timeoff-bar .info strong { color: #1e4a3b; }
+
+        /* ============================================================ */
+        /* TOAST                                                        */
+        /* ============================================================ */
+        .toast-container {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            left: 16px;
+            z-index: 1200;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-end;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: #1e4a3b;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: slideIn 0.25s ease;
+            max-width: 100%;
+            pointer-events: auto;
+        }
+
+        .toast.warning { background: #b3862d; }
+        .toast.success { background: #2a6b55; }
+        .toast.denied { background: #a1411c; }
+
+        @keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ============================================================ */
+        /* RESPONSIVE BREAKPOINTS                                       */
+        /* ============================================================ */
+
+        @media (max-width: 900px) {
+            .manager-panel-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .app-container { padding: 14px; border-radius: 18px; }
+
+            .brand h1 { font-size: 1.3rem; }
+            .brand span { font-size: 0.75rem; }
+
+            .user-badge {
+                font-size: 0.75rem;
+                padding: 5px 10px;
+                gap: 6px;
+            }
+
+            .user-badge i { font-size: 0.9rem; }
+            .user-badge .logout-btn { font-size: 0.65rem; padding: 2px 8px; }
+
+            .notif-bar { font-size: 0.75rem; padding: 8px 12px; }
+
+            .today-card {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 16px;
+            }
+
+            .today-shift-info { text-align: left; width: 100%; }
+
+            .calendar-section { padding: 12px; }
+            .calendar-grid { gap: 3px; }
+
+            .cal-day { border-radius: 6px; padding: 1px; }
+            .cal-day-name { font-size: 0.55rem; padding: 3px 0; }
+
+            .schedule-header-bar h2 { font-size: 1rem; }
+            .week-label { font-size: 0.72rem; min-width: 100px; }
+
+            .schedule-group-header { font-size: 0.8rem; padding: 6px 10px; }
+
+            .shifts-table { font-size: 0.75rem; min-width: 600px; }
+
+            .shifts-table th { font-size: 0.62rem; padding: 8px 2px; }
+            .shifts-table th:first-child { width: 130px; padding-left: 8px; }
+            .shifts-table td { padding: 5px 2px; }
+            .shifts-table td:first-child { padding-left: 8px; }
+
+            .employee-cell .name { font-size: 0.8rem; }
+            .employee-cell .role-tag { font-size: 0.58rem; }
+            .employee-cell .week-total { font-size: 0.62rem; padding: 1px 7px; }
+
+            .shift-block { padding: 6px 4px; min-height: 48px; }
+            .shift-block .time { font-size: 0.7rem; }
+            .shift-block .position { font-size: 0.6rem; }
+            .shift-block .hours { font-size: 0.6rem; }
+
+            .daily-totals-row { padding: 10px; }
+            .daily-total-day .day-label { font-size: 0.8rem; min-width: 38px; }
+            .daily-total-day .hours-line { font-size: 0.75rem; }
+
+            .btn-small { font-size: 0.72rem; padding: 7px 12px; }
+
+            .panel-card { padding: 14px; }
+
+            .draft-banner { font-size: 0.75rem; padding: 8px 12px; }
+            .draft-banner .draft-actions { margin-left: 0; width: 100%; }
+
+            .employee-timeoff-bar .info { font-size: 0.75rem; }
+        }
+
+        @media (max-width: 380px) {
+            .brand h1 { font-size: 1.15rem; }
+            .shifts-table { min-width: 560px; }
+            .cal-day-name { font-size: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- LOGIN SCREEN                                                 -->
+<!-- ============================================================ -->
+<div class="login-screen" id="loginScreen">
+    <div class="login-box">
+        <h2>🌿 Spring Gardens Draper</h2>
+        <p>Sign in to view your schedule and team calendar.</p>
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" placeholder="you@springgardens.com" value="sofia@springgardens.com">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" value="password123">
+        <button class="login-btn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Sign in</button>
+        <div class="login-hint">
+            <strong>Demo accounts:</strong><br>
+            Manager: <strong>manager@springgardens.com</strong><br>
+            Assistant: <strong>assistant@springgardens.com</strong><br>
+            Employee: <strong>sofia@springgardens.com</strong><br>
+            (any password works)
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MAIN APP                                                     -->
+<!-- ============================================================ -->
+<div class="app-container" id="appContainer" style="display:none;">
+
+    <!-- HEADER -->
+    <div class="top-bar">
+        <div class="brand">
+            <h1>Spring Gardens Draper Kitchen Schedule</h1>
+            <span>Staff scheduling & Calender</span>
+        </div>
+        <div class="user-badge">
+            <i class="fas fa-user-circle"></i>
+            <span class="user-name" id="userNameDisplay">—</span>
+            <span id="userRoleDisplay" style="font-size:0.7rem; color:#6b7f78; text-transform:uppercase; letter-spacing:0.5px;">—</span>
+            <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION BAR -->
+    <div class="notif-bar" id="notifBar">
+        <div><i class="fas fa-bell"></i> <span id="notifText">Welcome! Notifications will appear here.</span></div>
+        <button class="ping-btn" id="manualNotifyBtn"><i class="fas fa-paper-plane"></i> Send notification</button>
+    </div>
+
+    <!-- EMPLOYEE "TODAY" CARD -->
+    <div class="today-card hidden" id="todayCard">
+        <div>
+            <div class="today-label">Your schedule · Today</div>
+            <div class="today-name" id="todayEmployeeName">—</div>
+            <div class="today-date" id="todayDateStr">—</div>
+        </div>
+        <div class="today-shift-info" id="todayShiftInfo">
+            <div class="no-shift">No shift today</div>
+        </div>
+    </div>
+
+    <!-- EMPLOYEE TIME-OFF BAR -->
+    <div class="employee-timeoff-bar hidden" id="employeeTimeoffBar">
+        <div class="info"><strong>Need time off?</strong> Request days off and your manager will approve or deny.</div>
+        <button class="btn-small btn-timeoff" id="requestTimeOffBtn"><i class="fas fa-calendar-minus"></i> Request Time Off</button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- CALENDAR SECTION                                             -->
+    <!-- ============================================================ -->
+    <div class="calendar-section">
+        <div class="section-header">
+            <h2><i class="fas fa-calendar-alt"></i> Team calendar</h2>
+            <div class="calendar-controls">
+                <button class="cal-nav-btn" id="prevMonthBtn"><i class="fas fa-chevron-left"></i></button>
+                <span id="monthYearDisplay">April 2025</span>
+                <button class="cal-nav-btn" id="nextMonthBtn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="calendar-hint" id="calendarHint">
+            <i class="fas fa-info-circle"></i> <span id="calendarHintText">Click any date to add an event (managers only)</span>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SCHEDULE SECTION                                             -->
+    <!-- ============================================================ -->
+    <div class="schedule-section">
+        <div class="schedule-header-bar">
+            <h2><i class="fas fa-calendar-week"></i> Weekly schedule</h2>
+            <div class="week-nav">
+                <button id="prevWeekBtn"><i class="fas fa-chevron-left"></i></button>
+                <span class="week-label" id="weekLabel">Apr 7 – Apr 13, 2025</span>
+                <button id="nextWeekBtn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <!-- FRONT OF HOUSE GROUP -->
+    <div class="schedule-group">
+        <div class="schedule-group-header foh">
+            <i class="fas fa-concierge-bell"></i> Front of House · Servers
+        </div>
+        <div class="table-scroll-wrap">
+            <table class="shifts-table" id="fohShiftsTable">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Mon</th>
+                        <th>Tue</th>
+                        <th>Wed</th>
+                        <th>Thu</th>
+                        <th>Fri</th>
+                        <th>Sat</th>
+                        <th>Sun</th>
+                    </tr>
+                </thead>
+                <tbody id="fohShiftsTableBody"></tbody>
+                <tfoot>
+                    <tr id="fohTotalsRow">
+                        <td>Total Hours</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+        <!-- BACK OF HOUSE GROUP -->
+        <div class="schedule-group">
+            <div class="schedule-group-header boh">
+                <i class="fas fa-utensils"></i> Back of House · Chefs & Line Cooks
+            </div>
+            <div class="table-scroll-wrap">
+                <table class="shifts-table" id="bohShiftsTable">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Mon</th>
+                            <th>Tue</th>
+                            <th>Wed</th>
+                            <th>Thu</th>
+                            <th>Fri</th>
+                            <th>Sat</th>
+                            <th>Sun</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bohShiftsTableBody"></tbody>
+                    <tfoot>
+                        <tr id="bohTotalsRow">
+                            <td>Total Hours</td>
+                            <td>—</td>
+                            <td>—</td>
+                            <td>—</td>
+                            <td>—</td>
+                            <td>—</td>
+                            <td>—</td>
+                            <td>—</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- DAILY TOTALS ROW (stacked FOH/BOH) -->
+        <div class="daily-totals-row" id="dailyTotalsRow"></div>
+
+        <!-- DRAFT BANNER -->
+        <div class="draft-banner hidden" id="draftBanner">
+            <i class="fas fa-file-alt"></i>
+            <span><strong>Pending changes</strong> — approve to publish to everyone.</span>
+            <div class="draft-actions">
+                <button class="btn-small btn-approve" id="approveDraftBtn"><i class="fas fa-check-circle"></i> Approve all</button>
+                <button class="btn-small btn-outline" id="discardDraftBtn"><i class="fas fa-trash"></i> Discard</button>
+            </div>
+        </div>
+
+        <div class="manager-tools" id="managerTools">
+            <button class="btn-small btn-copy" id="copyNextWeekBtn"><i class="fas fa-copy"></i> Copy to next week</button>
+            <span id="employeeLockNote" style="font-size:0.75rem; color:#b3862d; display:none;"><i class="fas fa-lock"></i> Managers only</span>
+            <span style="font-size:0.7rem; color:#7c9188; margin-left: auto;"><i class="fas fa-info-circle"></i> Tap a shift to edit</span>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- MANAGER PANELS                                               -->
+    <!-- ============================================================ -->
+    <div class="manager-panel-grid hidden" id="managerPanelGrid">
+        <div class="panel-card">
+            <div class="panel-header">
+                <h3><i class="fas fa-clock"></i> Time-off requests</h3>
+                <span class="count-badge" id="timeoffCountBadge">0 pending</span>
+            </div>
+            <div id="timeoffRequestsList">
+                <div class="empty-state"><i class="fas fa-check-circle"></i> No pending requests</div>
+            </div>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-header">
+                <h3><i class="fas fa-user-plus"></i> Invite team</h3>
+            </div>
+            <p style="font-size:0.8rem; color:#5b746a; margin-bottom:10px;">Send a login link to new team members.</p>
+            <div class="invite-row">
+                <input type="email" id="inviteEmailInput" placeholder="name@springgardens.com">
+                <select id="inviteRoleSelect">
+                    <option value="employee">Employee</option>
+                    <option value="assistant">Assistant Manager</option>
+                </select>
+                <button class="btn-small btn-invite" id="sendInviteBtn"><i class="fas fa-paper-plane"></i> Invite</button>
+            </div>
+            <div class="invite-link-box" id="inviteLinkBox" style="display:none;">
+                <span class="link-text" id="inviteLinkText">https://springgardens.draper/join/abc123</span>
+                <button class="copy-btn" id="copyInviteLinkBtn"><i class="fas fa-copy"></i> Copy</button>
+            </div>
+            <div style="margin-top:12px;">
+                <p style="font-size:0.7rem; color:#7c9188;">General team link:</p>
+                <div class="invite-link-box">
+                    <span class="link-text" id="generalInviteLink">https://springgardens.draper/team/join/8f3a2c</span>
+                    <button class="copy-btn" id="copyGeneralLinkBtn"><i class="fas fa-copy"></i> Copy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ============================================================ -->
+<!-- POPUPS                                                       -->
+<!-- ============================================================ -->
+<div class="popup-overlay" id="popupOverlay"></div>
+
+<div class="shift-editor-popup" id="shiftEditorPopup">
+    <h3><i class="fas fa-pen"></i> Edit shift (pending)</h3>
+    <label>Start time</label>
+    <input type="time" id="shiftStart" value="09:00">
+    <label>End time</label>
+    <input type="time" id="shiftEnd" value="17:00">
+    <label>Position</label>
+    <select id="shiftPosition">
+        <option value="Chef">Chef</option>
+        <option value="Line Cook">Line Cook</option>
+        <option value="Server">Server</option>
+        <option value="Host">Host</option>
+    </select>
+    <div class="popup-actions">
+        <button class="btn-small btn-outline" id="cancelShiftBtn">Cancel</button>
+        <button class="btn-small btn-danger" id="deleteShiftBtn" style="display:none;">Delete</button>
+        <button class="btn-small" id="saveShiftBtn">Save</button>
+    </div>
+</div>
+
+<div class="event-editor-popup" id="eventEditorPopup">
+    <h3><i class="fas fa-calendar-plus"></i> Add calendar event</h3>
+    <label>Event title</label>
+    <input type="text" id="eventTitleInput" placeholder="e.g. Staff meeting" value="Team meeting">
+    <label>Date</label>
+    <input type="date" id="eventDateInput" value="2025-04-15">
+    <div class="repeat-options">
+        <label><i class="fas fa-redo"></i> Repeat</label>
+        <select id="repeatSelect">
+            <option value="none">Does not repeat</option>
+            <option value="weekly">Every week</option>
+            <option value="biweekly">Every 2 weeks</option>
+            <option value="monthly">Every month</option>
+        </select>
+    </div>
+    <div class="popup-actions">
+        <button class="btn-small btn-outline" id="cancelEventBtn">Cancel</button>
+        <button class="btn-small" id="saveEventBtn">Save event</button>
+    </div>
+</div>
+
+<div class="timeoff-popup" id="timeoffPopup">
+    <h3><i class="fas fa-calendar-minus"></i> Request Time Off</h3>
+    <label>Start date</label>
+    <input type="date" id="timeoffStartInput">
+    <label>End date</label>
+    <input type="date" id="timeoffEndInput">
+    <label>Reason (optional)</label>
+    <textarea id="timeoffReasonInput" rows="3" placeholder="e.g. Family vacation"></textarea>
+    <div class="timeoff-warning hidden" id="timeoffWarning">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>Less than 2 weeks away — may be denied.</span>
+    </div>
+    <div class="popup-actions">
+        <button class="btn-small btn-outline" id="cancelTimeoffBtn">Cancel</button>
+        <button class="btn-small btn-timeoff" id="submitTimeoffBtn"><i class="fas fa-paper-plane"></i> Submit</button>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+    // ============================================================
+    // STATE & DATA
+    // ============================================================
+    let currentUser = null;
+
+    const employees = [
+        { id: 1, name: 'Marcus V.', email: 'marcus@springgardens.com', roles: ['chef'], type: 'boh', shifts: [] },
+        { id: 2, name: 'Elena R.', email: 'elena@springgardens.com', roles: ['line cook'], type: 'boh', shifts: [] },
+        { id: 3, name: 'Jamal K.', email: 'jamal@springgardens.com', roles: ['line cook'], type: 'boh', shifts: [] },
+        { id: 4, name: 'Sofia M.', email: 'sofia@springgardens.com', roles: ['server', 'chef'], type: 'foh', shifts: [] },
+        { id: 5, name: 'Liam T.', email: 'liam@springgardens.com', roles: ['server'], type: 'foh', shifts: [] },
+        { id: 6, name: 'Aisha B.', email: 'aisha@springgardens.com', roles: ['server'], type: 'foh', shifts: [] },
+    ];
+
+    employees[0].shifts = [
+        { start: '08:00', end: '16:00', position: 'Chef', hours: 8 },
+        { start: '08:00', end: '16:00', position: 'Chef', hours: 8 },
+        { start: '08:00', end: '16:00', position: 'Chef', hours: 8 },
+        { start: '08:00', end: '16:00', position: 'Chef', hours: 8 },
+        { start: '08:00', end: '16:00', position: 'Chef', hours: 8 },
+        null, null
+    ];
+    employees[1].shifts = [
+        { start: '10:00', end: '16:00', position: 'Line Cook', hours: 6 },
+        { start: '10:00', end: '16:00', position: 'Line Cook', hours: 6 },
+        { start: '10:00', end: '16:00', position: 'Line Cook', hours: 6 },
+        { start: '10:00', end: '16:00', position: 'Line Cook', hours: 6 },
+        { start: '10:00', end: '16:00', position: 'Line Cook', hours: 6 },
+        { start: '10:00', end: '14:00', position: 'Line Cook', hours: 4 },
+        null
+    ];
+    employees[2].shifts = [
+        null,
+        { start: '12:00', end: '20:00', position: 'Line Cook', hours: 8 },
+        { start: '12:00', end: '20:00', position: 'Line Cook', hours: 8 },
+        { start: '12:00', end: '20:00', position: 'Line Cook', hours: 8 },
+        { start: '12:00', end: '20:00', position: 'Line Cook', hours: 8 },
+        { start: '12:00', end: '18:00', position: 'Line Cook', hours: 6 },
+        null
+    ];
+    employees[3].shifts = [
+        { start: '11:00', end: '16:00', position: 'Server', hours: 5 },
+        { start: '11:00', end: '16:00', position: 'Server', hours: 5 },
+        { start: '11:00', end: '16:00', position: 'Server', hours: 5 },
+        { start: '11:00', end: '16:00', position: 'Server', hours: 5 },
+        { start: '11:00', end: '16:00', position: 'Server', hours: 5 },
+        { start: '10:00', end: '17:00', position: 'Server', hours: 7 },
+        { start: '10:00', end: '14:00', position: 'Server', hours: 4 }
+    ];
+    employees[4].shifts = [
+        null,
+        { start: '16:00', end: '22:00', position: 'Server', hours: 6 },
+        { start: '16:00', end: '22:00', position: 'Server', hours: 6 },
+        { start: '16:00', end: '22:00', position: 'Server', hours: 6 },
+        { start: '16:00', end: '22:00', position: 'Server', hours: 6 },
+        { start: '14:00', end: '22:00', position: 'Server', hours: 8 },
+        { start: '14:00', end: '19:00', position: 'Server', hours: 5 }
+    ];
+    employees[5].shifts = [
+        { start: '08:00', end: '12:00', position: 'Server', hours: 4 },
+        { start: '08:00', end: '12:00', position: 'Server', hours: 4 },
+        { start: '08:00', end: '12:00', position: 'Server', hours: 4 },
+        { start: '08:00', end: '12:00', position: 'Server', hours: 4 },
+        { start: '08:00', end: '12:00', position: 'Server', hours: 4 },
+        { start: '08:00', end: '14:00', position: 'Server', hours: 6 },
+        { start: '08:00', end: '14:00', position: 'Server', hours: 6 }
+    ];
+
+    let calendarEvents = [
+        { title: 'Staff meeting', date: new Date(2025, 3, 7), repeat: 'weekly', originDate: new Date(2025, 3, 7) },
+        { title: 'Inventory', date: new Date(2025, 3, 15), repeat: 'none', originDate: new Date(2025, 3, 15) },
+        { title: 'Wine tasting', date: new Date(2025, 3, 22), repeat: 'biweekly', originDate: new Date(2025, 3, 22) },
+        { title: 'Payday', date: new Date(2025, 3, 30), repeat: 'monthly', originDate: new Date(2025, 3, 30) },
+    ];
+
+    let timeoffRequests = [
+        { id: 1, empId: 2, empName: 'Elena R.', start: new Date(2025, 4, 2), end: new Date(2025, 4, 5), reason: 'Family trip', status: 'pending', requestedAt: new Date(2025, 3, 20) },
+        { id: 2, empId: 5, empName: 'Liam T.', start: new Date(2025, 3, 18), end: new Date(2025, 3, 19), reason: 'Doctor appointment', status: 'pending', requestedAt: new Date(2025, 3, 6) },
+    ];
+    let nextTimeoffId = 3;
+
+    let currentYear = 2026;
+    let currentMonth = 12;
+
+    let weekStartDate = new Date(2026, 12, 4);
+
+    const pendingWeeks = new Map();
+
+    const today = new Date(2026, 12, 4);
+
+    // ============================================================
+    // DOM REFS
+    // ============================================================
+    const loginScreen = document.getElementById('loginScreen');
+    const appContainer = document.getElementById('appContainer');
+    const loginEmail = document.getElementById('loginEmail');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    const userRoleDisplay = document.getElementById('userRoleDisplay');
+
+    const notifText = document.getElementById('notifText');
+    const manualNotifyBtn = document.getElementById('manualNotifyBtn');
+
+    const monthYearDisplay = document.getElementById('monthYearDisplay');
+    const calendarGrid = document.getElementById('calendarGrid');
+    const prevMonthBtn = document.getElementById('prevMonthBtn');
+    const nextMonthBtn = document.getElementById('nextMonthBtn');
+    const calendarHintText = document.getElementById('calendarHintText');
+
+    const fohShiftsTableBody = document.getElementById('fohShiftsTableBody');
+    const bohShiftsTableBody = document.getElementById('bohShiftsTableBody');
+    const copyNextWeekBtn = document.getElementById('copyNextWeekBtn');
+    const employeeLockNote = document.getElementById('employeeLockNote');
+    const weekLabel = document.getElementById('weekLabel');
+    const prevWeekBtn = document.getElementById('prevWeekBtn');
+    const nextWeekBtn = document.getElementById('nextWeekBtn');
+    const dailyTotalsRow = document.getElementById('dailyTotalsRow');
+    const draftBanner = document.getElementById('draftBanner');
+    const approveDraftBtn = document.getElementById('approveDraftBtn');
+    const discardDraftBtn = document.getElementById('discardDraftBtn');
+    const managerTools = document.getElementById('managerTools');
+
+    const todayCard = document.getElementById('todayCard');
+    const todayEmployeeName = document.getElementById('todayEmployeeName');
+    const todayDateStr = document.getElementById('todayDateStr');
+    const todayShiftInfo = document.getElementById('todayShiftInfo');
+
+    const employeeTimeoffBar = document.getElementById('employeeTimeoffBar');
+    const requestTimeOffBtn = document.getElementById('requestTimeOffBtn');
+
+    const managerPanelGrid = document.getElementById('managerPanelGrid');
+    const timeoffCountBadge = document.getElementById('timeoffCountBadge');
+    const timeoffRequestsList = document.getElementById('timeoffRequestsList');
+    const inviteEmailInput = document.getElementById('inviteEmailInput');
+    const inviteRoleSelect = document.getElementById('inviteRoleSelect');
+    const sendInviteBtn = document.getElementById('sendInviteBtn');
+    const inviteLinkBox = document.getElementById('inviteLinkBox');
+    const inviteLinkText = document.getElementById('inviteLinkText');
+    const copyInviteLinkBtn = document.getElementById('copyInviteLinkBtn');
+    const copyGeneralLinkBtn = document.getElementById('copyGeneralLinkBtn');
+
+    const popupOverlay = document.getElementById('popupOverlay');
+    const shiftEditorPopup = document.getElementById('shiftEditorPopup');
+    const shiftStart = document.getElementById('shiftStart');
+    const shiftEnd = document.getElementById('shiftEnd');
+    const shiftPosition = document.getElementById('shiftPosition');
+    const cancelShiftBtn = document.getElementById('cancelShiftBtn');
+    const saveShiftBtn = document.getElementById('saveShiftBtn');
+    const deleteShiftBtn = document.getElementById('deleteShiftBtn');
+
+    const eventEditorPopup = document.getElementById('eventEditorPopup');
+    const eventTitleInput = document.getElementById('eventTitleInput');
+    const eventDateInput = document.getElementById('eventDateInput');
+    const repeatSelect = document.getElementById('repeatSelect');
+    const cancelEventBtn = document.getElementById('cancelEventBtn');
+    const saveEventBtn = document.getElementById('saveEventBtn');
+
+    const timeoffPopup = document.getElementById('timeoffPopup');
+    const timeoffStartInput = document.getElementById('timeoffStartInput');
+    const timeoffEndInput = document.getElementById('timeoffEndInput');
+    const timeoffReasonInput = document.getElementById('timeoffReasonInput');
+    const timeoffWarning = document.getElementById('timeoffWarning');
+    const cancelTimeoffBtn = document.getElementById('cancelTimeoffBtn');
+    const submitTimeoffBtn = document.getElementById('submitTimeoffBtn');
+
+    const toastContainer = document.getElementById('toastContainer');
+
+    let editingEmpId = null;
+    let editingDayIdx = null;
+
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function weekKey(date) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    }
+
+    function formatDateShort(d) {
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    }
+
+    function showToast(message, type = '') {
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (type ? ' ' + type : '');
+        toast.innerHTML = `<i class="fas fa-bell"></i> ${message}`;
+        toastContainer.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transition = 'opacity 0.3s';
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
+    function notifyUpdate(msg) {
+        notifText.innerText = msg;
+        showToast(msg);
+        sendNotificationToAll(msg);
+    }
+
+    function sendNotificationToAll(message) {
+        console.log('📧 Email notification sent to all staff:', message);
+        console.log('🔔 Web notification sent to all staff:', message);
+    }
+
+    function formatTime(timeStr) {
+        if (!timeStr) return '';
+        const [h, m] = timeStr.split(':').map(Number);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const hour12 = h % 12 || 12;
+        return `${hour12}:${String(m).padStart(2,'0')} ${ampm}`;
+    }
+
+    function getDayDateFromWeek(dayIdx) {
+        const d = new Date(weekStartDate);
+        d.setDate(d.getDate() + dayIdx);
+        return d;
+    }
+
+    function eventOccursOn(event, date) {
+        const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const origin = new Date(event.originDate.getFullYear(), event.originDate.getMonth(), event.originDate.getDate());
+        if (d < origin) return false;
+
+        if (event.repeat === 'none') return d.getTime() === origin.getTime();
+        if (event.repeat === 'weekly') {
+            const diffDays = Math.round((d - origin) / 86400000);
+            return diffDays % 7 === 0;
+        }
+        if (event.repeat === 'biweekly') {
+            const diffDays = Math.round((d - origin) / 86400000);
+            return diffDays % 14 === 0;
+        }
+        if (event.repeat === 'monthly') {
+            if (d.getDate() !== origin.getDate()) return false;
+            const monthsDiff = (d.getFullYear() - origin.getFullYear()) * 12 + (d.getMonth() - origin.getMonth());
+            return monthsDiff >= 0;
+        }
+        return false;
+    }
+
+    function getEventsForDate(date) {
+        return calendarEvents.filter(ev => eventOccursOn(ev, date));
+    }
+
+    function isManagerOrAssistant() {
+        return currentUser && (currentUser.role === 'manager' || currentUser.role === 'assistant');
+    }
+
+    // ============================================================
+    // LOGIN / LOGOUT
+    // ============================================================
+    function login() {
+        const email = loginEmail.value.trim().toLowerCase();
+        const password = loginPassword.value;
+
+        if (!email || !password) {
+            alert('Please enter email and password');
+            return;
+        }
+
+        if (email === 'manager@springgardens.com') {
+            currentUser = { id: 0, name: 'Manager', email, role: 'manager' };
+            loginScreen.classList.add('hidden');
+            appContainer.style.display = 'block';
+            userNameDisplay.innerText = currentUser.name;
+            userRoleDisplay.innerText = 'Manager';
+            initApp();
+            return;
+        }
+
+        if (email === 'assistant@springgardens.com') {
+            currentUser = { id: -1, name: 'Assistant Manager', email, role: 'assistant' };
+            loginScreen.classList.add('hidden');
+            appContainer.style.display = 'block';
+            userNameDisplay.innerText = currentUser.name;
+            userRoleDisplay.innerText = 'Assistant Manager';
+            initApp();
+            return;
+        }
+
+        const emp = employees.find(e => e.email === email);
+        if (emp) {
+            currentUser = { id: emp.id, name: emp.name, email, role: 'employee' };
+            loginScreen.classList.add('hidden');
+            appContainer.style.display = 'block';
+            userNameDisplay.innerText = currentUser.name;
+            userRoleDisplay.innerText = 'Employee';
+            initApp();
+            return;
+        }
+
+        alert('Invalid credentials. Try manager@springgardens.com, assistant@springgardens.com, or sofia@springgardens.com');
+    }
+
+    function logout() {
+        currentUser = null;
+        loginScreen.classList.remove('hidden');
+        appContainer.style.display = 'none';
+        loginPassword.value = '';
+    }
+
+    // ============================================================
+    // ROLE-BASED UI
+    // ============================================================
+    function applyRoleUI() {
+        const isMgrOrAsst = isManagerOrAssistant();
+
+        if (isMgrOrAsst) {
+            managerTools.style.display = 'flex';
+            dailyTotalsRow.style.display = 'flex';
+            employeeLockNote.style.display = 'none';
+            todayCard.classList.add('hidden');
+            employeeTimeoffBar.classList.add('hidden');
+            managerPanelGrid.classList.remove('hidden');
+            calendarHintText.innerText = 'Tap any date to add an event';
+        } else {
+            managerTools.style.display = 'none';
+            dailyTotalsRow.style.display = 'none';
+            employeeLockNote.style.display = 'inline';
+            todayCard.classList.remove('hidden');
+            employeeTimeoffBar.classList.remove('hidden');
+            managerPanelGrid.classList.add('hidden');
+            calendarHintText.innerText = 'Tap a date with an event to see details';
+        }
+
+        renderTimeoffRequestsPanel();
+    }
+
+    // ============================================================
+    // CALENDAR RENDERING (auto-sizing font, same cell size)
+    // ============================================================
+    function renderCalendar() {
+        const year = currentYear;
+        const month = currentMonth;
+        const firstDay = new Date(year, month, 1);
+        const startDayOfWeek = firstDay.getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        monthYearDisplay.innerText = `${monthNames[month]} ${year}`;
+
+        let html = '';
+        const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        dayNames.forEach(d => html += `<div class="cal-day-name">${d}</div>`);
+
+        for (let i = 0; i < startDayOfWeek; i++) {
+            html += `<div class="cal-day empty-cell"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+            const dateObj = new Date(year, month, d);
+            const evs = getEventsForDate(dateObj);
+            const hasEvent = evs.length > 0;
+            const isToday = (year === today.getFullYear() && month === today.getMonth() && d === today.getDate());
+            const classes = `cal-day ${hasEvent ? 'has-event' : ''} ${isToday ? 'today' : ''}`;
+
+            let eventTitle = '';
+            if (hasEvent) {
+                const title = evs[0].title;
+                const extra = evs.length > 1 ? ` +${evs.length-1}` : '';
+                eventTitle = `<div class="event-title">${title}${extra}</div>`;
+            }
+
+            html += `<div class="${classes}" data-date="${year}-${month+1}-${d}">
+                        <span class="day-number">${d}</span>
+                        ${eventTitle}
+                     </div>`;
+        }
+
+        calendarGrid.innerHTML = html;
+
+        // ---- Auto-fit font size per cell (cell size stays the same) ----
+        adjustCalendarFontSizes();
+
+        // Click handlers
+        document.querySelectorAll('.cal-day:not(.empty-cell)').forEach(day => {
+            day.addEventListener('click', (e) => {
+                const dateKeyStr = day.dataset.date;
+                if (!dateKeyStr) return;
+                const [y, m, d] = dateKeyStr.split('-').map(Number);
+                const dateObj = new Date(y, m-1, d);
+                const evs = getEventsForDate(dateObj);
+
+                if (isManagerOrAssistant()) {
+                    openEventEditor(dateObj);
+                } else {
+                    if (evs.length) {
+                        const msg = evs.map(ev => `${ev.title}${ev.repeat !== 'none' ? ' (repeats)' : ''}`).join(', ');
+                        showToast(`📅 ${msg}`);
+                    }
+                }
+            });
+        });
+    }
+
+    // Auto-fit text inside each calendar cell.
+    // The cell size stays fixed (aspect-ratio: 1/1), only the text scales.
+    function adjustCalendarFontSizes() {
+        requestAnimationFrame(() => {
+            const cells = document.querySelectorAll('.cal-day:not(.empty-cell)');
+            if (!cells.length) return;
+
+            const sample = cells[0].getBoundingClientRect();
+            const baseSize = Math.min(sample.width, sample.height);
+
+            cells.forEach(cell => {
+                const numEl = cell.querySelector('.day-number');
+                const titleEl = cell.querySelector('.event-title');
+
+                // Day number: fill the box nicely
+                const numSize = Math.max(10, Math.round(baseSize * 0.34));
+                if (numEl) numEl.style.fontSize = numSize + 'px';
+
+                if (titleEl) {
+                    const text = titleEl.textContent || '';
+                    const len = text.length;
+
+                    // Start at a portion of the cell, then shrink for long text
+                    let titleSize = Math.max(8, Math.round(baseSize * 0.20));
+
+                    // Approx characters per line at this size
+                    const approxCharsPerLine = Math.max(4, Math.floor(sample.width / (titleSize * 0.55)));
+                    const totalCapacity = approxCharsPerLine * 2; // 2 lines
+                    if (len > totalCapacity) {
+                        titleSize = Math.max(6, Math.round(titleSize * (totalCapacity / len)));
+                    }
+
+                    titleEl.style.fontSize = titleSize + 'px';
+                    titleEl.style.lineHeight = '1.05';
+                }
+            });
+        });
+    }
+
+    let calendarResizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(calendarResizeTimer);
+        calendarResizeTimer = setTimeout(adjustCalendarFontSizes, 120);
+    });
+
+    // ============================================================
+    // EVENT EDITOR
+    // ============================================================
+    function openEventEditor(dateObj) {
+        if (!isManagerOrAssistant()) {
+            showToast('Only managers can add calendar events');
+            return;
+        }
+        const d = dateObj || new Date(currentYear, currentMonth, 15);
+        eventDateInput.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        eventTitleInput.value = '';
+        eventTitleInput.placeholder = 'e.g. Staff meeting';
+        repeatSelect.value = 'none';
+        popupOverlay.classList.add('active');
+        eventEditorPopup.classList.add('active');
+        setTimeout(() => eventTitleInput.focus(), 50);
+    }
+
+    function closeEventEditor() {
+        popupOverlay.classList.remove('active');
+        eventEditorPopup.classList.remove('active');
+    }
+
+    function saveEvent() {
+        const title = eventTitleInput.value.trim();
+        if (!title) {
+            showToast('Please enter an event title');
+            return;
+        }
+        const dateVal = eventDateInput.value;
+        if (!dateVal) {
+            showToast('Please select a date');
+            return;
+        }
+        const parts = dateVal.split('-').map(Number);
+        const dateObj = new Date(parts[0], parts[1]-1, parts[2]);
+        const repeat = repeatSelect.value;
+
+        calendarEvents.push({
+            title,
+            date: new Date(dateObj),
+            originDate: new Date(dateObj),
+            repeat
+        });
+
+        closeEventEditor();
+        renderCalendar();
+        const repeatMsg = repeat !== 'none' ? ` (repeats ${repeat})` : '';
+        notifyUpdate(`📅 Calendar event "${title}" added${repeatMsg}`);
+    }
+
+    // ============================================================
+    // SCHEDULE RENDERING
+    // ============================================================
+    function renderSchedule() {
+        const start = new Date(weekStartDate);
+        const end = new Date(weekStartDate);
+        end.setDate(end.getDate() + 6);
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        weekLabel.innerText = `${monthNames[start.getMonth()]} ${start.getDate()} – ${monthNames[end.getMonth()]} ${end.getDate()}, ${start.getFullYear()}`;
+
+        const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+        const fohThs = document.querySelectorAll('#fohShiftsTable thead th');
+        const bohThs = document.querySelectorAll('#bohShiftsTable thead th');
+        for (let i = 0; i < 7; i++) {
+            const d = getDayDateFromWeek(i);
+            const label = `${dayNames[i]} ${d.getMonth()+1}/${d.getDate()}`;
+            fohThs[i+1].innerText = label;
+            bohThs[i+1].innerText = label;
+        }
+
+        const fohEmployees = employees.filter(e => e.roles.includes('server') || e.type === 'foh');
+        const bohEmployees = employees.filter(e => e.roles.includes('chef') || e.roles.includes('line cook') || e.type === 'boh');
+
+        renderGroupTable(fohShiftsTableBody, fohEmployees);
+        renderGroupTable(bohShiftsTableBody, bohEmployees);
+
+        renderDailyTotalsRow();
+        updateDraftBanner();
+        updateTodayCard();
+    }
+
+    function getEffectiveShift(emp, dayIdx) {
+        const key = weekKey(weekStartDate);
+        if (pendingWeeks.has(key)) {
+            const pending = pendingWeeks.get(key);
+            if (pending.shifts[emp.id]) {
+                return pending.shifts[emp.id][dayIdx];
+            }
+        }
+        return emp.shifts[dayIdx];
+    }
+
+    function renderGroupTable(tbody, groupEmployees) {
+        tbody.innerHTML = '';
+        const isMgr = isManagerOrAssistant();
+        const key = weekKey(weekStartDate);
+        const hasPending = pendingWeeks.has(key);
+
+        groupEmployees.forEach(emp => {
+            const tr = document.createElement('tr');
+            let total = 0;
+            for (let d = 0; d < 7; d++) {
+                const shift = getEffectiveShift(emp, d);
+                if (shift) total += shift.hours;
+            }
+            const isOvertime = total > 40;
+
+            const employeeTd = document.createElement('td');
+            let overtimeHtml = '';
+            if (isOvertime && isMgr) {
+                overtimeHtml = ' <span class="overtime-badge">OT</span>';
+            }
+            const roleLabel = emp.roles.join(' · ');
+            employeeTd.innerHTML = `
+                <div class="employee-cell">
+                    <span class="name">${emp.name}${overtimeHtml}</span>
+                    <span class="role-tag">${roleLabel}</span>
+                    <span class="week-total ${isOvertime ? 'ot' : ''}">${total}h / wk</span>
+                </div>
+            `;
+            tr.appendChild(employeeTd);
+
+            for (let d = 0; d < 7; d++) {
+                const td = document.createElement('td');
+                const shift = getEffectiveShift(emp, d);
+                const isPending = hasPending && pendingWeeks.get(key).shifts[emp.id] &&
+                                  JSON.stringify(pendingWeeks.get(key).shifts[emp.id][d]) !== JSON.stringify(emp.shifts[d]);
+
+                if (shift) {
+                    const block = document.createElement('div');
+                    block.className = 'shift-block' + (isPending ? ' pending' : '');
+                    block.dataset.empid = emp.id;
+                    block.dataset.dayidx = d;
+                    block.innerHTML = `
+                        <span class="time">${formatTime(shift.start)} – ${formatTime(shift.end)}</span>
+                        <span class="position">${shift.position}</span>
+                        <span class="hours">${shift.hours} hrs</span>
+                    `;
+                    block.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (!isMgr) {
+                            showToast('Only managers can edit shifts');
+                            return;
+                        }
+                        openShiftEditor(emp.id, d);
+                    });
+                    td.appendChild(block);
+                } else {
+                    const emptyBlock = document.createElement('div');
+                    emptyBlock.className = 'shift-block empty';
+                    emptyBlock.innerText = '—';
+                    emptyBlock.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (!isMgr) {
+                            showToast('Only managers can add shifts');
+                            return;
+                        }
+                        openShiftEditor(emp.id, d, true);
+                    });
+                    td.appendChild(emptyBlock);
+                }
+                tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+        });
+    }
+
+        function renderSchedule() {
+        const fohEmployees = employees.filter(e => e.roles.includes('server') || e.type === 'foh');
+        const bohEmployees = employees.filter(e => e.roles.includes('chef') || e.roles.includes('line cook') || e.type === 'boh');
+    
+        renderGroupTable(fohShiftsTableBody, fohEmployees);
+        renderGroupTable(bohShiftsTableBody, bohEmployees);
+    
+        renderTotalsRow(fohEmployees, 'fohTotalsRow');
+        renderTotalsRow(bohEmployees, 'bohTotalsRow');
+        updateDraftBanner();
+        updateTodayCard();
+    }
+        function renderTotalsRow(groupEmployees, totalsRowId) {
+        const totalsRow = document.getElementById(totalsRowId);
+        if (!totalsRow) return;
+    
+        const dayTotals = Array(7).fill(0); // Initialize totals for 7 days
+        groupEmployees.forEach(emp => {
+            for (let d = 0; d < 7; d++) {
+                const shift = getEffectiveShift(emp, d);
+                if (shift) dayTotals[d] += shift.hours;
+            }
+        });
+    
+        // Update totals row
+        const cells = totalsRow.querySelectorAll('td');
+        for (let d = 0; d < 7; d++) {
+            cells[d + 1].innerText = `${dayTotals[d]}h`; // Skip the first cell (label)
+        }
+    }
+
+    function updateTodayCard() {
+        if (!currentUser || currentUser.role !== 'employee') {
+            todayCard.classList.add('hidden');
+            return;
+        }
+        todayCard.classList.remove('hidden');
+
+        const emp = employees.find(e => e.id === currentUser.id);
+        if (!emp) {
+            todayEmployeeName.innerText = '—';
+            todayDateStr.innerText = '—';
+            todayShiftInfo.innerHTML = '<div class="no-shift">No shift today</div>';
+            return;
+        }
+
+        todayEmployeeName.innerText = `Hi, ${emp.name.split(' ')[0]}!`;
+        const dateOpts = { weekday: 'long', month: 'long', day: 'numeric' };
+        todayDateStr.innerText = today.toLocaleDateString('en-US', dateOpts);
+
+        const weekStart = new Date(weekStartDate);
+        const weekEnd = new Date(weekStartDate);
+        weekEnd.setDate(weekEnd.getDate() + 6);
+        const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const inWeek = todayDate >= new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate()) &&
+                       todayDate <= new Date(weekEnd.getFullYear(), weekEnd.getMonth(), weekEnd.getDate());
+
+        let shift = null;
+        if (inWeek) {
+            const diffDays = Math.round((todayDate - new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate())) / 86400000);
+            if (diffDays >= 0 && diffDays < 7) {
+                shift = emp.shifts[diffDays];
+            }
+        }
+
+        if (shift) {
+            todayShiftInfo.innerHTML = `
+                <div class="shift-time">${formatTime(shift.start)} – ${formatTime(shift.end)}</div>
+                <div class="shift-position">${shift.position} · ${shift.hours} hrs</div>
+            `;
+        } else {
+            todayShiftInfo.innerHTML = '<div class="no-shift">No shift today 🎉</div>';
+        }
+    }
+
+    function updateDraftBanner() {
+        const isMgr = isManagerOrAssistant();
+        const key = weekKey(weekStartDate);
+        if (isMgr && pendingWeeks.has(key)) {
+            draftBanner.classList.remove('hidden');
+        } else {
+            draftBanner.classList.add('hidden');
+        }
+    }
+
+    // ============================================================
+    // SHIFT EDITOR
+    // ============================================================
+    function openShiftEditor(empId, dayIdx, isNew = false) {
+        if (!isManagerOrAssistant()) {
+            showToast('Only managers can edit shifts');
+            return;
+        }
+        editingEmpId = empId;
+        editingDayIdx = dayIdx;
+        const emp = employees.find(e => e.id === empId);
+        const shift = getEffectiveShift(emp, dayIdx);
+
+        if (shift) {
+            shiftStart.value = shift.start;
+            shiftEnd.value = shift.end;
+            shiftPosition.value = shift.position;
+            deleteShiftBtn.style.display = 'inline-flex';
+        } else {
+            shiftStart.value = '09:00';
+            shiftEnd.value = '17:00';
+            if (emp.roles.includes('server')) shiftPosition.value = 'Server';
+            else if (emp.roles.includes('chef')) shiftPosition.value = 'Chef';
+            else shiftPosition.value = 'Line Cook';
+            deleteShiftBtn.style.display = 'none';
+        }
+
+        popupOverlay.classList.add('active');
+        shiftEditorPopup.classList.add('active');
+    }
+
+    function closeShiftEditor() {
+        popupOverlay.classList.remove('active');
+        shiftEditorPopup.classList.remove('active');
+        editingEmpId = null;
+        editingDayIdx = null;
+    }
+
+    function stageShiftChange(empId, dayIdx, newShift) {
+        const key = weekKey(weekStartDate);
+        if (!pendingWeeks.has(key)) {
+            const shifts = {};
+            employees.forEach(emp => {
+                shifts[emp.id] = emp.shifts.map(s => s ? { ...s } : null);
+            });
+            pendingWeeks.set(key, { shifts });
+        }
+        const pending = pendingWeeks.get(key);
+        if (!pending.shifts[empId]) {
+            const emp = employees.find(e => e.id === empId);
+            pending.shifts[empId] = emp.shifts.map(s => s ? { ...s } : null);
+        }
+        pending.shifts[empId][dayIdx] = newShift;
+    }
+
+    function saveShift() {
+        if (!editingEmpId || editingDayIdx === null) return;
+
+        const start = shiftStart.value;
+        const end = shiftEnd.value;
+        if (!start || !end) {
+            showToast('Please enter both start and end times');
+            return;
+        }
+
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        let hours = (eh + em/60) - (sh + sm/60);
+        if (hours <= 0) hours += 24;
+        hours = Math.round(hours * 10) / 10;
+
+        stageShiftChange(editingEmpId, editingDayIdx, { start, end, position: shiftPosition.value, hours });
+
+        closeShiftEditor();
+        renderSchedule();
+        showToast('Shift change staged — approve all changes to publish');
+    }
+
+    function deleteShift() {
+        if (!editingEmpId || editingDayIdx === null) return;
+        stageShiftChange(editingEmpId, editingDayIdx, null);
+        closeShiftEditor();
+        renderSchedule();
+        showToast('Shift removal staged — approve all changes to publish');
+    }
+
+    // ============================================================
+    // APPROVE / DISCARD ALL SCHEDULE CHANGES
+    // ============================================================
+    function approveAllChanges() {
+        if (!isManagerOrAssistant()) return;
+        const key = weekKey(weekStartDate);
+        if (!pendingWeeks.has(key)) return;
+
+        const pending = pendingWeeks.get(key);
+        employees.forEach(emp => {
+            if (pending.shifts[emp.id]) {
+                emp.shifts = pending.shifts[emp.id].map(s => s ? { ...s } : null);
+            }
+        });
+        pendingWeeks.delete(key);
+
+        renderSchedule();
+        notifyUpdate('✅ Schedule changes approved & published to everyone');
+    }
+
+    function discardAllChanges() {
+        if (!isManagerOrAssistant()) return;
+        const key = weekKey(weekStartDate);
+        pendingWeeks.delete(key);
+        renderSchedule();
+        showToast('Pending changes discarded');
+    }
+
+    // ============================================================
+    // COPY TO NEXT WEEK (staged)
+    // ============================================================
+    function copyToNextWeek() {
+        if (!isManagerOrAssistant()) {
+            showToast('Only managers can copy schedules');
+            return;
+        }
+        const nextWeekStart = new Date(weekStartDate);
+        nextWeekStart.setDate(nextWeekStart.getDate() + 7);
+        const nextKey = weekKey(nextWeekStart);
+
+        const shifts = {};
+        employees.forEach(emp => {
+            const effective = [];
+            for (let d = 0; d < 7; d++) {
+                const s = getEffectiveShift(emp, d);
+                effective.push(s ? { ...s } : null);
+            }
+            shifts[emp.id] = effective;
+        });
+        pendingWeeks.set(nextKey, { shifts });
+
+        weekStartDate = nextWeekStart;
+        renderSchedule();
+        showToast('📋 Schedule copied to next week as pending. Approve to publish.');
+    }
+
+    // ============================================================
+    // TIME-OFF REQUESTS (employee side)
+    // ============================================================
+    function openTimeoffPopup() {
+        const d = new Date();
+        d.setDate(d.getDate() + 7);
+        const startStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        timeoffStartInput.value = startStr;
+        timeoffEndInput.value = startStr;
+        timeoffReasonInput.value = '';
+        timeoffWarning.classList.add('hidden');
+        checkTimeoffWarning();
+        popupOverlay.classList.add('active');
+        timeoffPopup.classList.add('active');
+    }
+
+    function closeTimeoffPopup() {
+        popupOverlay.classList.remove('active');
+        timeoffPopup.classList.remove('active');
+    }
+
+    function checkTimeoffWarning() {
+        const startVal = timeoffStartInput.value;
+        if (!startVal) { timeoffWarning.classList.add('hidden'); return; }
+        const parts = startVal.split('-').map(Number);
+        const startDate = new Date(parts[0], parts[1]-1, parts[2]);
+        const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const diffDays = Math.round((startDate - todayDate) / 86400000);
+        if (diffDays < 14) {
+            timeoffWarning.classList.remove('hidden');
+        } else {
+            timeoffWarning.classList.add('hidden');
+        }
+    }
+
+    function submitTimeoff() {
+        if (!currentUser || currentUser.role !== 'employee') {
+            showToast('Only employees can request time off');
+            return;
+        }
+        const startVal = timeoffStartInput.value;
+        const endVal = timeoffEndInput.value;
+        if (!startVal || !endVal) {
+            showToast('Please select start and end dates');
+            return;
+        }
+        const startParts = startVal.split('-').map(Number);
+        const endParts = endVal.split('-').map(Number);
+        const startDate = new Date(startParts[0], startParts[1]-1, startParts[2]);
+        const endDate = new Date(endParts[0], endParts[1]-1, endParts[2]);
+        if (endDate < startDate) {
+            showToast('End date must be after start date');
+            return;
+        }
+
+        const reason = timeoffReasonInput.value.trim();
+
+        timeoffRequests.push({
+            id: nextTimeoffId++,
+            empId: currentUser.id,
+            empName: currentUser.name,
+            start: startDate,
+            end: endDate,
+            reason: reason || '(no reason given)',
+            status: 'pending',
+            requestedAt: new Date()
+        });
+
+        closeTimeoffPopup();
+        renderTimeoffRequestsPanel();
+        notifyUpdate(`📩 ${currentUser.name} requested time off (${formatDateShort(startDate)} – ${formatDateShort(endDate)})`);
+    }
+
+    // ============================================================
+    // MANAGER PANEL: TIME OFF APPROVALS
+    // ============================================================
+    function renderTimeoffRequestsPanel() {
+        if (!isManagerOrAssistant()) return;
+
+        const pending = timeoffRequests.filter(r => r.status === 'pending');
+        timeoffCountBadge.innerText = `${pending.length} pending`;
+
+        if (pending.length === 0) {
+            timeoffRequestsList.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i> No pending requests</div>';
+            return;
+        }
+
+        const sorted = [...pending].sort((a, b) => a.start - b.start);
+        timeoffRequestsList.innerHTML = sorted.map(req => {
+            const daysAway = Math.round((req.start - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
+            const isUrgent = daysAway < 14;
+            return `
+                <div class="request-item">
+                    <div class="request-info">
+                        <span class="request-name">${req.empName}</span>
+                        <span class="request-detail">${formatDateShort(req.start)} – ${formatDateShort(req.end)}</span>
+                        <span class="request-date">Reason: ${req.reason}</span>
+                        ${isUrgent ? '<span class="urgent-tag">⚠️ Less than 2 weeks away</span>' : ''}
+                    </div>
+                    <div class="request-actions">
+                        <button class="approve-btn" onclick="approveTimeoff(${req.id})"><i class="fas fa-check"></i> Approve</button>
+                        <button class="deny-btn" onclick="denyTimeoff(${req.id})"><i class="fas fa-times"></i> Deny</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    window.approveTimeoff = function(id) {
+        const req = timeoffRequests.find(r => r.id === id);
+        if (!req) return;
+        req.status = 'approved';
+        renderTimeoffRequestsPanel();
+        notifyUpdate(`✅ Time-off approved for ${req.empName} (${formatDateShort(req.start)} – ${formatDateShort(req.end)})`);
+        console.log(`📧 Email sent to ${req.empName}: Your time-off request has been APPROVED.`);
+    };
+
+    window.denyTimeoff = function(id) {
+        const req = timeoffRequests.find(r => r.id === id);
+        if (!req) return;
+        req.status = 'denied';
+        renderTimeoffRequestsPanel();
+        notifyUpdate(`❌ Time-off denied for ${req.empName} (${formatDateShort(req.start)} – ${formatDateShort(req.end)})`);
+        console.log(`📧 Email sent to ${req.empName}: Your time-off request has been DENIED.`);
+    };
+
+    // ============================================================
+    // INVITES
+    // ============================================================
+    function sendInvite() {
+        if (!isManagerOrAssistant()) return;
+        const email = inviteEmailInput.value.trim();
+        const role = inviteRoleSelect.value;
+        if (!email) {
+            showToast('Please enter an email address');
+            return;
+        }
+        const token = Math.random().toString(36).substring(2, 10);
+        const link = `https://springgardens.draper/join/${token}?role=${role}&email=${encodeURIComponent(email)}`;
+        inviteLinkText.innerText = link;
+        inviteLinkBox.style.display = 'flex';
+        inviteEmailInput.value = '';
+        notifyUpdate(`✉️ Invitation sent to ${email} as ${role}`);
+        console.log(`📧 Email invitation sent to ${email} with link: ${link}`);
+    }
+
+    function copyInviteLink() {
+        const text = inviteLinkText.innerText;
+        navigator.clipboard?.writeText(text).catch(()=>{});
+        showToast('📋 Invite link copied to clipboard');
+    }
+
+    function copyGeneralLink() {
+        const text = document.getElementById('generalInviteLink').innerText;
+        navigator.clipboard?.writeText(text).catch(()=>{});
+        showToast('📋 General team link copied');
+    }
+
+    // ============================================================
+    // INIT
+    // ============================================================
+    function initApp() {
+        applyRoleUI();
+        renderCalendar();
+        renderSchedule();
+        renderTimeoffRequestsPanel();
+    }
+
+    // ============================================================
+    // EVENT LISTENERS
+    // ============================================================
+    loginBtn.addEventListener('click', login);
+    loginPassword.addEventListener('keypress', (e) => { if (e.key === 'Enter') login(); });
+    logoutBtn.addEventListener('click', logout);
+
+    manualNotifyBtn.addEventListener('click', () => {
+        if (!isManagerOrAssistant()) {
+            showToast('Only managers can send notifications');
+            return;
+        }
+        notifyUpdate('Manual notification sent to all employees (web + email)');
+    });
+
+    prevMonthBtn.addEventListener('click', () => {
+        if (currentMonth === 0) { currentMonth = 11; currentYear--; }
+        else currentMonth--;
+        renderCalendar();
+    });
+    nextMonthBtn.addEventListener('click', () => {
+        if (currentMonth === 11) { currentMonth = 0; currentYear++; }
+        else currentMonth++;
+        renderCalendar();
+    });
+
+    prevWeekBtn.addEventListener('click', () => {
+        weekStartDate.setDate(weekStartDate.getDate() - 7);
+        renderSchedule();
+    });
+    nextWeekBtn.addEventListener('click', () => {
+        weekStartDate.setDate(weekStartDate.getDate() + 7);
+        renderSchedule();
+    });
+    copyNextWeekBtn.addEventListener('click', copyToNextWeek);
+    approveDraftBtn.addEventListener('click', approveAllChanges);
+    discardDraftBtn.addEventListener('click', discardAllChanges);
+
+    requestTimeOffBtn.addEventListener('click', openTimeoffPopup);
+    timeoffStartInput.addEventListener('change', checkTimeoffWarning);
+    timeoffEndInput.addEventListener('change', checkTimeoffWarning);
+    cancelTimeoffBtn.addEventListener('click', closeTimeoffPopup);
+    submitTimeoffBtn.addEventListener('click', submitTimeoff);
+
+    cancelShiftBtn.addEventListener('click', closeShiftEditor);
+    saveShiftBtn.addEventListener('click', saveShift);
+    deleteShiftBtn.addEventListener('click', deleteShift);
+
+    cancelEventBtn.addEventListener('click', closeEventEditor);
+    saveEventBtn.addEventListener('click', saveEvent);
+
+    sendInviteBtn.addEventListener('click', sendInvite);
+    copyInviteLinkBtn.addEventListener('click', copyInviteLink);
+    copyGeneralLinkBtn.addEventListener('click', copyGeneralLink);
+
+    popupOverlay.addEventListener('click', () => {
+        closeShiftEditor();
+        closeEventEditor();
+        closeTimeoffPopup();
+    });
+
+    // ============================================================
+    // START
+    // ============================================================
+    loginScreen.classList.remove('hidden');
+    appContainer.style.display = 'none';
+</script>
+</body>
+</html>
